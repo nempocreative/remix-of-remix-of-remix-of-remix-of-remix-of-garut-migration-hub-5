@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import { TEAM_GROUPS, teamWaText } from "../../scripts/ggs-hair-studio/team-data";
 import { focusedTeamIndex, loopTeamPosition } from "../../scripts/ggs-hair-studio/team-autoplay";
 import { whatsappFor } from "../../scripts/ggs-hair-studio/ggs-whatsapp";
-import ecaUniform from "../../scripts/ggs-hair-studio/team/eca-final.jpg.asset.json";
+import ecaPortrait from "../../scripts/ggs-hair-studio/team/eca-portrait.jpeg.asset.json";
+import deniPortrait from "../../scripts/ggs-hair-studio/team/deni-portrait.jpeg.asset.json";
 
 const group = (id: "pria" | "wanita") => TEAM_GROUPS.find((g) => g.id === id)!;
 const roles = (id: "pria" | "wanita") => group(id).members.map((m) => m.role);
@@ -13,16 +14,16 @@ describe("GGS teams", () => {
     const members = group("pria").members;
     expect(members.map((member) => member.name)).toEqual(["Sandi", "Ahong", "Arab", "Risman", "Deni"]);
     expect(roles("pria")).toEqual(["Barberman", "Head Barberman", "SPV Barberman", "Barberman", "Terapis"]);
-    expect(members.map((member) => member.image)).toEqual([1, 2, 3, 4, 5].map((index) => `/team/tim-barber-${index}.jpg`));
-    expect(members.every((member) => existsSync(`public/ggs-hair-studio${member.image}`))).toBe(true);
+    expect(members.map((member) => member.image)).toEqual([1, 2, 3, 4].map((index) => `/team/tim-barber-${index}.jpg`).concat(deniPortrait.url));
+    expect(members.every((member) => member.image === deniPortrait.url || existsSync(`public/ggs-hair-studio${member.image}`))).toBe(true);
   });
 
   it("women's team is eight members with the owner's names and roles, each with her own portrait and the web build copy", () => {
     const members = group("wanita").members;
     expect(members.map((member) => member.name)).toEqual(["Anggi", "Syifa", "Siti", "Isma", "Viving", "Eca", "Bela", "Rosa"]);
     expect(roles("wanita")).toEqual(["Terapis", "Hairstylist", "Terapis", "Nailist", "Hair Stylist", "Hair Stylist", "Head Admin", "Admin"]);
-    expect(members.map((member) => member.image)).toEqual([1, 2, 3, 4, 5].map((index) => `/team/tim-beauty-${index}.jpg`).concat([ecaUniform.url, "/team/tim-beauty-6.jpg", "/team/tim-beauty-7.jpg"]));
-    expect(members.every((member) => member.image === ecaUniform.url || existsSync(`public/ggs-hair-studio${member.image}`))).toBe(true);
+    expect(members.map((member) => member.image)).toEqual([1, 2, 3, 4, 5].map((index) => `/team/tim-beauty-${index}.jpg`).concat([ecaPortrait.url, "/team/tim-beauty-6.jpg", "/team/tim-beauty-7.jpg"]));
+    expect(members.every((member) => member.image === ecaPortrait.url || existsSync(`public/ggs-hair-studio${member.image}`))).toBe(true);
   });
 
   it("men's team books on the barber WhatsApp, women's team on GGS Beauty", () => {

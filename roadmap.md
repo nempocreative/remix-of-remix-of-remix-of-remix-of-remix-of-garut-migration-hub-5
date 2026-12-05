@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] GGS web: ganti semua foto Eca dengan unggahan terbaru
+- [x] GGS web: ganti semua foto Deni dengan unggahan terbaru
+
 - [ ] GGS: keterangan Home Service untuk cowok/cewek dan pilihan jenis kelamin di seluruh formulir pemesanan
 
 - [ ] GGS Home Service: ganti animasi Nail Art dengan foto layanan di beranda dan halaman Home Service
