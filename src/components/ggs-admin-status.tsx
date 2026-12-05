@@ -73,7 +73,7 @@ export function StatusKaryawanGgs({ studio, jadwal }: { studio: Studio; jadwal: 
             <div key={a.id} className="rounded-xl bg-white p-4" data-testid={`status-staf-${a.id}`} aria-busy={sibuk}>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <img src={a.image.startsWith('/__l5e/') ? a.image : `/ggs-hair-studio${a.image}`} alt="" className="size-12 shrink-0 rounded-lg object-cover" loading="lazy" />
+                  <img src={`/ggs-hair-studio${a.image}`} alt="" className="size-12 shrink-0 rounded-lg object-cover" loading="lazy" />
                   <div className="min-w-0">
                   <p className="truncate font-semibold">{a.name ?? a.role}</p>
                   <p className="truncate text-xs text-[#6b5a4a]">{a.role}{st.from ? ` · ${titik(st.from)}–${titik(st.to)}` : ""}</p>

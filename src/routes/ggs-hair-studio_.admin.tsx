@@ -267,7 +267,7 @@ function EditorJadwal({ awal, studio }: { awal: Jadwal; studio: Studio }) {
               return (
                 <details key={m.id} className="rounded-lg border border-border bg-card p-4 text-card-foreground" data-testid={`admin-staf-${m.id}`}>
                   <summary className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-                    <img src={m.image.startsWith('/__l5e/') ? m.image : `/ggs-hair-studio${m.image}`} alt="" className="size-12 shrink-0 rounded-lg object-cover" loading="lazy" />
+                    <img src={`/ggs-hair-studio${m.image}`} alt="" className="size-12 shrink-0 rounded-lg object-cover" loading="lazy" />
                     <span className="min-w-0"><span className="block truncate font-semibold">{m.name ?? m.role}</span><span className="block text-xs text-muted-foreground">{m.role}{/\badmin\b/i.test(m.role) ? " · Internal" : ""}</span><span className="mt-1 block text-xs">{st.weekdays.length ? `${st.weekdays.length} hari · ${st.from}–${st.to}` : "Belum ada hari masuk"}</span></span>
                     <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
                   </summary>

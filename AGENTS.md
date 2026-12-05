@@ -64,7 +64,7 @@ use the editor.
 - GGS bookings use one private `ggs_cms` row per booking, authenticated GGS server functions for admin operations, and a same-origin, validated public intake with atomic rate limiting; why: web and admin bookings share durable records without exposing customer details or overwriting other bookings.
 - GGS Booking and Home Service share a tested booking schema and editor, separated by visit kind and studio, with insert-if-missing backup recovery; why: both queues stay consistent and survive private backup restores.
 
-- GGS public pricelists and order suggestions use the same live CMS service lists as admin and cashier; team photos come from one shared team data module with CDN paths preserved; why: changed prices and portraits must match everywhere.
+- GGS public pricelists and order suggestions use the same live CMS service lists as admin and cashier; team photos come from one shared team data module and are real files under `scripts/ggs-hair-studio/team/` referenced as `/team/<file>` (never storage pointers); why: changed prices and portraits must match everywhere, and portraits must ship with GitHub and any host.
 - GGS booking clash, week calendar and new-web-booking detection live as tested helpers in `src/lib/ggs-booking.ts`; "Ke Kasir" only pre-fills the cashier (no sale saved until the admin pays); why: list, calendar and alerts agree and bookings never create sales on their own.
 
 - GGS home-visit massage uses a dedicated tested service list, while nail art reads the live studio pricelist; why: visit bundles must not overwrite studio prices and nail prices must stay in sync.

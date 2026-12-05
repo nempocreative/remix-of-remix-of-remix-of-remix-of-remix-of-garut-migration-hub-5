@@ -8,10 +8,6 @@ const app = process.argv[2];
 for (const name of ["order-message.ts", "diskon.ts", "ggs-order-sheet.tsx", "team-data.ts", "ggs-home-treatment-data.ts", "pricelist-pria.json", "pricelist-wanita.json"]) {
   fs.copyFileSync(new URL(`./${name}`, import.meta.url), path.join(app, "src", name));
 }
-fs.mkdirSync(path.join(app, "src/team"), { recursive: true });
-for (const name of ["eca-portrait.jpeg.asset.json", "deni-portrait.jpeg.asset.json", "piping-portrait.png.asset.json"]) {
-  fs.copyFileSync(new URL(`./team/${name}`, import.meta.url), path.join(app, "src/team", name));
-}
 const file = path.join(app, "src/App.tsx");
 let s = fs.readFileSync(file, "utf8");
 const swap = (from, to, count = 1) => {

@@ -22,7 +22,7 @@ import {
 } from './jadwal';
 
 const bundledSchedule = scheduleJson as GgsSchedule;
-const teamImage = (image: string) => image.startsWith('/__l5e/') || image.startsWith('https://') ? image : `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
+const teamImage = (image: string) => image.startsWith('https://') ? image : `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
 const clock = (time: string) => time.replace(':', '.');
 
 /** One honest line about the day: hours left, hours gone, or nobody on duty. */
