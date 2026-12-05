@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dashboardPenjualan, diskonUntukPenjualan, ggsSaleSchema, kembalian, periodeDashboard, rentangHariJakarta, ringkasanPenjualan, stafKasir, totalPenjualan, type GgsSale } from "./ggs-kasir";
+import { dashboardPenjualan, diskonUntukPenjualan, ggsSaleSchema, kembalian, periodeDashboard, rentangHariJakarta, idStafLain, namaStafGgs, ringkasanPenjualan, stafKasir, totalPenjualan, type GgsSale } from "./ggs-kasir";
 import { gabungWaktuJakarta, ggsSaleEditSchema, transaksiKeCsv, waktuTransaksiJakarta } from "./ggs-transaksi";
 
 const sale = { studio: "pria" as const, customer: "", staffId: "barber-1", note: "", items: [{ name: "Potong", price: 25000, qty: 2 }, { name: "Cuci", price: 10000, qty: 1 }] };
@@ -111,6 +111,17 @@ describe("karyawan di kasir", () => {
   it("karyawan lain hanya ada di kasir studionya", () => {
     expect(stafKasir("wanita").some((m) => m.name === "Sandi")).toBe(false);
     expect(stafKasir("pria").some((m) => m.name === "Anggi")).toBe(false);
+  });
+  it("nama karyawan yang diketik sendiri tersimpan dan tampil apa adanya", () => {
+    expect(idStafLain("  Kang   Ujang ")).toBe("lain:Kang Ujang");
+    expect(namaStafGgs("lain:Kang Ujang")).toBe("Kang Ujang");
+    expect(idStafLain("   ")).toBe("");
+    expect(namaStafGgs("barber-5")).toBe("Deni");
+    expect(namaStafGgs("tidak-ada")).toBe("");
+  });
+  it("transaksi dengan nama karyawan ketikan boleh disimpan dan boleh diberi bagi hasil", () => {
+    const r = ggsSaleSchema.safeParse({ ...sale, staffId: idStafLain("Kang Ujang"), payment: "qris", paid: 60000, share: { type: "persen", value: 40 } });
+    expect(r.success).toBe(true);
   });
 });
 

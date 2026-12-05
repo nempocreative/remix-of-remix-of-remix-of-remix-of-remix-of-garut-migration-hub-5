@@ -8,18 +8,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Studio } from "@/components/ggs-admin-kasir";
 import { rekapPenjualanGgs, ubahBagiHasilGgs } from "@/lib/ggs-admin.functions";
-import { bagiHasil, hitungUlangBagiHasil, periodeDashboard, rekapBagiHasil, rupiah, type GgsSale, type GgsShare, type PeriodeDashboard } from "@/lib/ggs-kasir";
+import { bagiHasil, hitungUlangBagiHasil, periodeDashboard, rekapBagiHasil, rupiah, type GgsSale, type GgsShare, type PeriodeDashboard, namaStafGgs } from "@/lib/ggs-kasir";
 import { formatWaktuTransaksi } from "@/lib/ggs-transaksi";
 import { jakartaToday } from "../../scripts/ggs-hair-studio/diskon";
-import { TEAM_GROUPS } from "../../scripts/ggs-hair-studio/team-data";
 
 const PERIODE: { id: PeriodeDashboard; label: string }[] = [
   { id: "hari", label: "Hari ini" }, { id: "7", label: "7 hari" }, { id: "30", label: "30 hari" }, { id: "bulan", label: "Bulan ini" },
 ];
-const namaStaf = (id: string) => {
-  for (const g of TEAM_GROUPS) { const m = g.members.find((x) => x.id === id); if (m) return m.name ?? m.role; }
-  return id;
-};
+const namaStaf = namaStafGgs;
 
 /** One saved transaction: shows its share, and lets the admin retype the percent or rupiah to recompute it. */
 function BarisBagiHasil({ t }: { t: GgsSale }) {

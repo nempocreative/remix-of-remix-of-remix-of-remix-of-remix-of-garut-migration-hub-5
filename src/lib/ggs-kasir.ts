@@ -6,6 +6,18 @@ import { TEAM_GROUPS, type TeamMember } from "../../scripts/ggs-hair-studio/team
 
 /** Employees who serve customers of both studios (owner: Deni, therapist). */
 export const STAF_DUA_STUDIO = ["barber-5"];
+/** A name the cashier typed instead of picking from the team is saved in the sale's employee field as "lain:<name>". */
+export const AWALAN_STAF_LAIN = "lain:";
+export const idStafLain = (nama: string) => {
+  const rapi = nama.replace(/\s+/g, " ").trim().slice(0, 50);
+  return rapi ? `${AWALAN_STAF_LAIN}${rapi}` : "";
+};
+/** The employee's name for any saved employee field: a team member, a typed name, or "" when unknown. */
+export const namaStafGgs = (id: string) => {
+  if (id.startsWith(AWALAN_STAF_LAIN)) return id.slice(AWALAN_STAF_LAIN.length);
+  const m = TEAM_GROUPS.flatMap((g) => g.members).find((x) => x.id === id);
+  return m ? (m.name ?? m.role) : "";
+};
 /** Who the cashier of a studio can pick: its own team, then the employees shared by both studios. */
 export const stafKasir = (studio: "pria" | "wanita"): TeamMember[] => [
   ...(TEAM_GROUPS.find((g) => g.id === studio)?.members ?? []),

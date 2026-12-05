@@ -13,9 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { daftarLayanan } from "@/lib/ggs-layanan";
 import { batalkanPenjualanGgs, catatPenjualanGgs, daftarPenjualanGgs } from "@/lib/ggs-admin.functions";
-import { bagiHasil, kembalian, stafKasir, ringkasanPenjualan, rupiah, totalPenjualan, type GgsSale, type GgsShare } from "@/lib/ggs-kasir";
+import { bagiHasil, idStafLain, kembalian, stafKasir, ringkasanPenjualan, rupiah, totalPenjualan, type GgsSale, type GgsShare, namaStafGgs } from "@/lib/ggs-kasir";
 import { activeDiscounts, discountDateAllowed, discountOfferPrice, discountPrice, jakartaToday, type GgsDiscount } from "../../scripts/ggs-hair-studio/diskon";
-import { TEAM_GROUPS } from "../../scripts/ggs-hair-studio/team-data";
 
 export type Studio = "pria" | "wanita";
 type Baris = { key: string; name: string; price: number; qty: number; discountId?: string; discountMin?: number };
@@ -25,10 +24,7 @@ const keKasir = (saved: unknown) => daftarLayanan(saved)
   .filter((s) => s.active)
   .map((s) => ({ key: `s${s.id}`, name: s.name, category: s.category, price: s.price, audience: s.audience as Studio }));
 const BAYAR: { id: Bayar; label: string }[] = [{ id: "tunai", label: "Tunai" }, { id: "qris", label: "QRIS" }, { id: "transfer", label: "Transfer" }];
-const namaStaf = (id: string) => {
-  for (const g of TEAM_GROUPS) { const m = g.members.find((x) => x.id === id); if (m) return m.name ?? m.role; }
-  return "";
-};
+const namaStaf = namaStafGgs;
 const jam = (iso: string) => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const angka = (v: string) => Math.max(0, Math.round(Number(v) || 0));
 const kartu = "rounded-2xl border border-black/5 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,.04),0_8px_24px_-12px_rgba(0,0,0,.12)] sm:p-5";
@@ -51,6 +47,10 @@ export function KasirGgs({ studio, diskon, layananCms, awal }: { studio: Studio;
   const customerWa = pakaiWa ? normalisasiWa(nomorWa) : "";
   const waSalah = pakaiWa && !customerWa;
   const [staf, setStaf] = useState<Record<Studio, string>>({ pria: "", wanita: "", ...(awal ? { [studio]: awal.staffId } : {}) });
+  // The employee is picked from the team, or typed by hand when the name is not in the list.
+  const [ketik, setKetik] = useState<Record<Studio, boolean>>({ pria: false, wanita: false });
+  const [namaLain, setNamaLain] = useState<Record<Studio, string>>({ pria: "", wanita: "" });
+  const staffId = ketik[studio] ? idStafLain(namaLain[studio]) : staf[studio];
   const [bayar, setBayar] = useState<Bayar>("tunai");
   const [bagi, setBagi] = useState<{ type: GgsShare["type"]; value: string }>({ type: "persen", value: "" });
   const [diterima, setDiterima] = useState("");
@@ -65,7 +65,7 @@ export function KasirGgs({ studio, diskon, layananCms, awal }: { studio: Studio;
   const uang = angka(diterima);
   // Employee share: typed by the admin, taken from the studio's takings, never added to the bill.
   const nilaiBagi = bagi.type === "persen" ? Math.min(100, Math.max(0, Number(bagi.value) || 0)) : Math.min(total, angka(bagi.value));
-  const share: GgsShare | undefined = staf[studio] && nilaiBagi > 0 ? { type: bagi.type, value: nilaiBagi } : undefined;
+  const share: GgsShare | undefined = staffId && nilaiBagi > 0 ? { type: bagi.type, value: nilaiBagi } : undefined;
   const bagian = bagiHasil(total, share);
   const anggota = stafKasir(studio);
   const diskonAktif = activeDiscounts(diskon, today).filter((d) => d.audience === studio && discountDateAllowed(d, today));
@@ -94,15 +94,15 @@ export function KasirGgs({ studio, diskon, layananCms, awal }: { studio: Studio;
     mutationFn: () => {
       const discountId = baris.find((b) => b.discountId)?.discountId;
       return catat({ data: {
-        studio, customer: pelanggan, customerWa: pakaiWa ? nomorWa : "", staffId: staf[studio], payment: bayar, paid: bayar === "tunai" ? uang : total, note: "",
+        studio, customer: pelanggan, customerWa: pakaiWa ? nomorWa : "", staffId: staffId, payment: bayar, paid: bayar === "tunai" ? uang : total, note: "",
         ...(discountId ? { discountId } : {}),
         ...(share ? { share } : {}),
         items: baris.map(({ name, price, qty }) => ({ name, price, qty })),
       } });
     },
     onSuccess: (r) => {
-      setStruk(buatStruk({ id: r.id, createdAt: r.createdAt, studio, customer: pelanggan, customerWa: r.customerWa, staffId: staf[studio], items: baris.map(({ name, price, qty }) => ({ name, price, qty })), total: r.total, paid: r.paid, payment: bayar, note: "" }, namaStaf(staf[studio])));
-      setPesan(`Transaksi ${rupiah(r.total)} tersimpan.${bayar === "tunai" && uang > r.total ? ` Kembalian ${rupiah(kembalian(r.total, uang))}.` : ""}${r.bagian > 0 ? ` Bagi hasil ${namaStaf(staf[studio])} ${rupiah(r.bagian)} dicatat.` : ""}`);
+      setStruk(buatStruk({ id: r.id, createdAt: r.createdAt, studio, customer: pelanggan, customerWa: r.customerWa, staffId: staffId, items: baris.map(({ name, price, qty }) => ({ name, price, qty })), total: r.total, paid: r.paid, payment: bayar, note: "" }, namaStaf(staffId)));
+      setPesan(`Transaksi ${rupiah(r.total)} tersimpan.${bayar === "tunai" && uang > r.total ? ` Kembalian ${rupiah(kembalian(r.total, uang))}.` : ""}${r.bagian > 0 ? ` Bagi hasil ${namaStaf(staffId)} ${rupiah(r.bagian)} dicatat.` : ""}`);
       setKeranjang((k) => ({ ...k, [studio]: [] })); setPelanggan(""); setDiterima(""); setBagi((b) => ({ ...b, value: "" }));
       setTanggal(jakartaToday());
       setNomorWa(""); setPakaiWa(false);
@@ -117,7 +117,7 @@ export function KasirGgs({ studio, diskon, layananCms, awal }: { studio: Studio;
   const kurang = bayar === "tunai" && uang < total;
   const draf: Struk = {
     no: "DRAF", waktu: new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium" }).format(new Date()),
-    studio, pelanggan, customerWa, karyawan: namaStaf(staf[studio]), bayar, total,
+    studio, pelanggan, customerWa, karyawan: namaStaf(staffId), bayar, total,
     items: baris.map((b) => ({ name: b.name, qty: b.qty, price: b.price, subtotal: b.price * b.qty })),
     diterima: bayar === "tunai" ? uang : total, kembali: bayar === "tunai" ? kembalian(total, uang) : 0, poin: poinPelanggan(total, customerWa),
   };
@@ -233,12 +233,14 @@ export function KasirGgs({ studio, diskon, layananCms, awal }: { studio: Studio;
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             <label className="text-sm font-medium">Nama pelanggan <span className="font-normal opacity-60">(opsional)</span><Input value={pelanggan} maxLength={80} onChange={(e) => setPelanggan(e.target.value)} className="mt-1 h-10" /></label>
-            <label className="text-sm font-medium">Dikerjakan oleh
-              <select value={staf[studio]} onChange={(e) => setStaf({ ...staf, [studio]: e.target.value })} className="mt-1 h-10 w-full rounded-md border border-input bg-white px-2 font-normal">
+            <div className="text-sm font-medium"><label htmlFor="kasir-staf">Dikerjakan oleh</label>
+              <select id="kasir-staf" value={ketik[studio] ? "__ketik" : staf[studio]} onChange={(e) => { const v = e.target.value; setKetik({ ...ketik, [studio]: v === "__ketik" }); if (v !== "__ketik") setStaf({ ...staf, [studio]: v }); }} className="mt-1 h-10 w-full rounded-md border border-input bg-white px-2 font-normal">
                 <option value="">Pilih karyawan</option>
                 {anggota.map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role}</option>)}
+                <option value="__ketik">Ketik nama sendiri…</option>
               </select>
-            </label>
+              {ketik[studio] && <Input value={namaLain[studio]} maxLength={50} autoFocus onChange={(e) => setNamaLain({ ...namaLain, [studio]: e.target.value })} placeholder="Nama karyawan" aria-label="Nama karyawan" className="mt-2 h-10 font-normal" />}
+            </div>
           </div>
           <div className="mt-3 space-y-2 border-t border-border pt-3">
             <div className="flex items-center justify-between gap-3"><label htmlFor="kasir-pakai-wa" className="text-sm font-medium">Nomor WA untuk poin</label><Switch id="kasir-pakai-wa" checked={pakaiWa} onCheckedChange={setPakaiWa} /></div>
@@ -254,11 +256,11 @@ export function KasirGgs({ studio, diskon, layananCms, awal }: { studio: Studio;
                     className={`h-10 w-11 text-sm font-semibold ${bagi.type === id ? "bg-(--ggs-aksen) text-white" : "opacity-70"}`}>{label}</button>
                 ))}
               </div>
-              <Input type="number" min={0} max={bagi.type === "persen" ? 100 : undefined} value={bagi.value} disabled={!staf[studio]}
+              <Input type="number" min={0} max={bagi.type === "persen" ? 100 : undefined} value={bagi.value} disabled={!staffId}
                 onChange={(e) => { setBagi({ ...bagi, value: e.target.value }); setPesan(""); }}
                 aria-label="Nilai bagi hasil karyawan" placeholder={bagi.type === "persen" ? "mis. 40" : "mis. 25000"} className="h-10 min-w-0 flex-1" />
             </div>
-            {!staf[studio] && <p className="mt-1 text-xs opacity-60">Pilih karyawan dulu untuk mengisi bagi hasil.</p>}
+            {!staffId && <p className="mt-1 text-xs opacity-60">Pilih karyawan dulu untuk mengisi bagi hasil.</p>}
           </div>
           <div className="mt-3">
             <p className="text-sm font-medium">Cara bayar</p>
@@ -294,7 +296,7 @@ export function KasirGgs({ studio, diskon, layananCms, awal }: { studio: Studio;
             <div className="mt-2 rounded-xl border border-dashed border-black/20 p-3" data-testid="kasir-pembagian">
               <p className="text-[11px] font-bold uppercase tracking-wider opacity-60">Pembagian hasil · di luar tagihan</p>
               <dl className="mt-1.5 space-y-1 text-sm">
-                <div className="flex items-baseline justify-between gap-3"><dt className="min-w-0 truncate">{namaStaf(staf[studio])}{share?.type === "persen" ? ` (${share.value}%)` : ""}</dt><dd className="font-semibold" data-testid="kasir-bagian-karyawan">{rupiah(bagian)}</dd></div>
+                <div className="flex items-baseline justify-between gap-3"><dt className="min-w-0 truncate">{namaStaf(staffId)}{share?.type === "persen" ? ` (${share.value}%)` : ""}</dt><dd className="font-semibold" data-testid="kasir-bagian-karyawan">{rupiah(bagian)}</dd></div>
                 <div className="flex items-baseline justify-between gap-3"><dt>Untuk studio</dt><dd className="font-semibold" data-testid="kasir-bagian-studio">{rupiah(total - bagian)}</dd></div>
               </dl>
               <p className="mt-1.5 text-xs opacity-60">Pelanggan tetap membayar {rupiah(total)}. Bagian karyawan tercatat di menu Bagi hasil karyawan.</p>

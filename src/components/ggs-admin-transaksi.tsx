@@ -10,11 +10,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { batalkanPenjualanGgs, semuaPenjualanGgs, ubahPenjualanGgs } from "@/lib/ggs-admin.functions";
-import { kembalian, rupiah, stafKasir, totalPenjualan, type GgsSale, type GgsSaleItem } from "@/lib/ggs-kasir";
+import { kembalian, rupiah, stafKasir, totalPenjualan, type GgsSale, type GgsSaleItem, namaStafGgs } from "@/lib/ggs-kasir";
 import { formatWaktuTransaksi, gabungWaktuJakarta, waktuTransaksiJakarta } from "@/lib/ggs-transaksi";
 import { deliverFile } from "@/lib/download";
 import { discountDateAllowed, jakartaToday, type GgsDiscount } from "../../scripts/ggs-hair-studio/diskon";
-import { TEAM_GROUPS } from "../../scripts/ggs-hair-studio/team-data";
 import type { Studio } from "./ggs-admin-kasir";
 
 type FilterStudio = "semua" | Studio;
@@ -25,11 +24,7 @@ type Draft = {
   items: GgsSaleItem[]; payment: GgsSale["payment"]; paid: string; note: string; discountId: string;
 };
 
-const namaStaf = (id: string) => {
-  if (!id) return "";
-  for (const g of TEAM_GROUPS) { const m = g.members.find((x) => x.id === id); if (m) return m.name ?? m.role; }
-  return id;
-};
+const namaStaf = namaStafGgs;
 const angka = (value: string) => Math.max(0, Math.round(Number(value) || 0));
 const draftDari = (s: GgsSale): Draft => ({
   id: s.id, ...waktuTransaksiJakarta(s.createdAt), studio: s.studio, customer: s.customer, staffId: s.staffId,
@@ -249,7 +244,7 @@ function FormEdit({ draft, setDraft, diskon, pending, onSubmit }: { draft: Draft
       <label className="text-sm">Studio<select value={draft.studio} onChange={(e) => patch({ studio: e.target.value as Studio, staffId: "", discountId: "" })} className="mt-1 h-9 w-full rounded-md border bg-white px-2"><option value="pria">Cowok · GGS Barber</option><option value="wanita">Cewek · GGS Beauty</option></select></label>
       <label className="text-sm">Nama pelanggan<Input value={draft.customer} maxLength={80} onChange={(e) => patch({ customer: e.target.value })} className="mt-1 bg-white" data-testid="edit-pelanggan" /></label>
       <label className="text-sm">Nomor WA (opsional untuk poin)<Input type="tel" value={draft.customerWa} maxLength={30} onChange={(e) => patch({ customerWa: e.target.value })} className="mt-1" /><span className="text-xs text-muted-foreground">Kosong = 0 poin</span></label>
-      <label className="text-sm">Dikerjakan oleh<select value={draft.staffId} onChange={(e) => patch({ staffId: e.target.value })} className="mt-1 h-9 w-full rounded-md border bg-white px-2"><option value="">Belum diisi</option>{draft.staffId && !anggota.some((m) => m.id === draft.staffId) && <option value={draft.staffId}>{draft.staffId}</option>}{anggota.map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role}</option>)}</select></label>
+      <label className="text-sm">Dikerjakan oleh<select value={draft.staffId} onChange={(e) => patch({ staffId: e.target.value })} className="mt-1 h-9 w-full rounded-md border bg-white px-2"><option value="">Belum diisi</option>{draft.staffId && !anggota.some((m) => m.id === draft.staffId) && <option value={draft.staffId}>{namaStafGgs(draft.staffId) || draft.staffId}</option>}{anggota.map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role}</option>)}</select></label>
       <label className="text-sm">Cara bayar<select value={draft.payment} onChange={(e) => patch({ payment: e.target.value as GgsSale["payment"] })} className="mt-1 h-9 w-full rounded-md border bg-white px-2" data-testid="edit-bayar"><option value="tunai">Tunai</option><option value="qris">QRIS</option><option value="transfer">Transfer</option></select></label>
     </div>
 

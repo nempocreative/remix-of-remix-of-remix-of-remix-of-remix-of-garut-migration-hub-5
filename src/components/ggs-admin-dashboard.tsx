@@ -5,9 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { rekapPenjualanGgs } from "@/lib/ggs-admin.functions";
-import { dashboardPenjualan, periodeDashboard, rupiah, type PeriodeDashboard } from "@/lib/ggs-kasir";
+import { dashboardPenjualan, periodeDashboard, rupiah, type PeriodeDashboard, namaStafGgs } from "@/lib/ggs-kasir";
 import { jakartaToday } from "../../scripts/ggs-hair-studio/diskon";
-import { TEAM_GROUPS } from "../../scripts/ggs-hair-studio/team-data";
 
 type Filter = "semua" | "pria" | "wanita";
 export const WARNA_STUDIO = { pria: "#111111", wanita: "#d81b72" } as const;
@@ -19,10 +18,7 @@ const FILTER: { id: Filter; label: string; warna: string }[] = [
 const PERIODE: { id: PeriodeDashboard; label: string }[] = [
   { id: "hari", label: "Hari ini" }, { id: "7", label: "7 hari" }, { id: "30", label: "30 hari" }, { id: "bulan", label: "Bulan ini" },
 ];
-const namaStaf = (id: string) => {
-  for (const g of TEAM_GROUPS) { const m = g.members.find((x) => x.id === id); if (m) return m.name ?? m.role; }
-  return id;
-};
+const namaStaf = namaStafGgs;
 const waktu = (iso: string) => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const tgl = (date: string) => new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", day: "numeric", month: "short" }).format(new Date(`${date}T00:00:00Z`));
 const persen = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);

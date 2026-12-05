@@ -71,3 +71,5 @@
 - [x] GGS kasir: cek koneksi Bluetooth dan cetak struk uji; percepat cetak Bluetooth (printer asli belum diuji dari sini)
 
 - [x] GGS admin: cek semua menu dan input data satu per satu tersambung (simpan, tampil di menu lain dan web)
+
+- [x] GGS kasir: nama karyawan bisa diketik sendiri selain memilih dari daftar
