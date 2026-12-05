@@ -1,0 +1,49 @@
+/* GGS menu page content: studio contact cards, prepared panels, membership and voucher promos. */
+.ggs-preparing, .ggs-member { max-width: 1000px; margin: 0 auto; padding: 8px 0 24px; }
+.ggs-preparing__title, .ggs-member__title { margin: 10px 0 14px; color: var(--clearer-ink, #26252b); font: 500 clamp(30px, 4.4vw, 46px)/1.06 'Cormorant Garamond', serif; letter-spacing: 0; }
+.ggs-preparing__note, .ggs-member__note { display: flex; gap: 10px; align-items: flex-start; max-width: 680px; margin: 0 0 26px; color: var(--clearer-muted, #6d6156); font-size: 14.5px; line-height: 1.62; }
+.ggs-preparing__note svg, .ggs-member__note svg { flex: 0 0 auto; margin-top: 3px; color: var(--clearer-accent, #b0466a); }
+.ggs-menu-contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.ggs-menu-contact__card { padding: 22px; border: 1px solid var(--clearer-line, #e0d8cf); border-radius: 10px; background: var(--clearer-paper, #fffaf3); }
+.ggs-menu-contact__icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0 0 14px; border-radius: 50%; background: var(--clearer-tint, #f8eaf0); color: var(--clearer-accent, #b0466a); }
+.ggs-menu-contact__card h3 { margin: 0 0 4px; color: var(--clearer-ink, #26252b); font: 500 24px/1.1 'Cormorant Garamond', serif; letter-spacing: 0; }
+.ggs-menu-contact__desc { margin: 0 0 12px; color: var(--clearer-muted, #7b6e62); font-size: 13px; }
+.ggs-menu-contact__number { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; color: var(--clearer-ink, #26252b); font-size: 14px; font-weight: 600; }
+.ggs-menu-contact__number svg { color: var(--clearer-accent, #b0466a); }
+.ggs-menu-contact__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ggs-menu-contact__wa, .ggs-menu-contact__ig { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 9px 15px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; transition: transform 180ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease; }
+.ggs-menu-contact__wa { background: var(--clearer-accent, #b0466a); color: #fff8f2; }
+.ggs-menu-contact__wa:hover { transform: translateY(-2px); }
+.ggs-menu-contact__ig { border: 1px solid var(--clearer-line, #e0d8cf); color: var(--clearer-ink, #26252b); background: transparent; }
+.ggs-menu-contact__ig:hover { border-color: var(--clearer-accent, #b0466a); color: var(--clearer-accent, #b0466a); }
+.ggs-menu-contact__wa:focus-visible, .ggs-menu-contact__ig:focus-visible { outline: 2px solid var(--clearer-accent, #b0466a); outline-offset: 3px; }
+.ggs-member__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 0 0 26px; padding: 0; list-style: none; }
+.ggs-member__list li { display: flex; gap: 12px; align-items: flex-start; padding: 18px; border: 1px solid var(--clearer-line, #e0d8cf); border-radius: 10px; background: var(--clearer-paper, #fffaf3); }
+.ggs-member__list svg { flex: 0 0 auto; margin-top: 2px; color: var(--clearer-accent, #b0466a); }
+.ggs-member__list strong { display: block; margin-bottom: 4px; color: var(--clearer-ink, #26252b); font-size: 15px; }
+.ggs-member__list span { display: block; color: var(--clearer-muted, #6d6156); font-size: 13px; line-height: 1.55; }
+.ggs-member .clearer-text-link, .ggs-preparing .clearer-primary-button { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; }
+.ggs-voucher-promos { max-width: 1000px; margin: 34px auto 0; }
+.ggs-voucher-promos__head h2 { margin: 8px 0 0; color: var(--clearer-ink, #26252b); font: 500 clamp(28px, 4vw, 40px)/1.06 'Cormorant Garamond', serif; letter-spacing: 0; }
+.ggs-voucher-promos__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin: 16px 0 18px; }
+.ggs-voucher-promo { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px dashed var(--clearer-line, #e0d8cf); border-radius: 8px; background: var(--clearer-paper, #fffaf3); color: var(--clearer-ink, #26252b); text-decoration: none; transition: transform 180ms ease, border-color 180ms ease; }
+.ggs-voucher-promo:hover { transform: translateY(-2px); border-color: var(--clearer-accent, #b0466a); }
+.ggs-voucher-promo:focus-visible { outline: 2px solid var(--clearer-accent, #b0466a); outline-offset: 3px; }
+.ggs-voucher-promo__studio { color: var(--clearer-muted, #8a7b6c); font-size: 9px; font-weight: 700; letter-spacing: .18em; }
+.ggs-voucher-promo__title { font: 500 22px/1.05 'Cormorant Garamond', serif; letter-spacing: 0; }
+.ggs-voucher-promo__price { display: flex; align-items: baseline; gap: 8px; }
+.ggs-voucher-promo__price s, .ggs-voucher-promo__price small { color: var(--clearer-muted, #9a8d80); font-size: 12.5px; }
+.ggs-voucher-promo__price b { color: var(--clearer-accent, #b0466a); font-size: 18px; }
+.ggs-voucher-promo--pria .ggs-voucher-promo__price b { color: #8b6a2b; }
+.ggs-voucher-promo__terms { color: var(--clearer-ink, #5f544a); font-size: 12px; line-height: 1.45; }
+.ggs-voucher-promo__until { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--clearer-line, #e0d8cf); color: var(--clearer-muted, #7b6e62); font-size: 11px; font-weight: 600; }
+@media (max-width: 600px) {
+  .ggs-preparing, .ggs-member { padding-bottom: 12px; }
+  .ggs-menu-contact { grid-template-columns: minmax(0, 1fr); }
+  .ggs-menu-contact__card { padding: 18px; }
+  .ggs-voucher-promos__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ggs-menu-contact__wa, .ggs-menu-contact__ig, .ggs-voucher-promo { transition: none; }
+  .ggs-menu-contact__wa:hover, .ggs-voucher-promo:hover { transform: none; }
+}
