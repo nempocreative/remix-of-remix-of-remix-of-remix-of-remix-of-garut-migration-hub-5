@@ -10,6 +10,7 @@ import {
   scheduleSummary,
   publicSchedule,
   scheduleWeekday,
+  scheduleOccupiedTimes,
   type GgsSchedule,
   type GgsStaffSchedule,
 } from "../../scripts/ggs-hair-studio/jadwal";
@@ -25,6 +26,12 @@ const staff = (over: Partial<GgsStaffSchedule>): GgsStaffSchedule => ({
 const one = (over: Partial<GgsStaffSchedule>): GgsSchedule => ({ stepMinutes: 60, staff: [staff(over)] });
 
 describe("GGS staff schedule", () => {
+  it('jam terisi hanya jam yang ditandai penuh, bukan jam lewat atau hari libur', () => {
+    const s = one({ weekdays: [6], from: '09:00', to: '20:00', busy: ['2026-12-05T14:00', '2026-12-05T22:00', '2026-12-06T14:00'] });
+    expect(scheduleOccupiedTimes(s, 'x', '2026-12-05', new Date('2026-12-05T06:30:00Z'))).toEqual(['14:00']);
+    expect(scheduleForDay(s, 'x', '2026-12-05', new Date('2026-12-05T06:30:00Z')).slots).not.toContain('14:00');
+    expect(scheduleOccupiedTimes(s, 'x', '2026-12-06')).toEqual([]);
+  });
   it("hides Admin and Head Admin from public schedules but keeps their team portraits", () => {
     const publicIds = SCHEDULE_TEAM_GROUPS.flatMap((g) => g.members.map((m) => m.id));
     expect(publicIds).not.toContain("hair-color");

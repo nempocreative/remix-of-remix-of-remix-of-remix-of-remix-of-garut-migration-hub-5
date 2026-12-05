@@ -81,3 +81,12 @@ export function scheduleSummary(schedule: GgsSchedule, date: string, now = new D
     free: days.reduce((total, d) => total + d.slots.length, 0),
   };
 }
+
+/** Only explicitly occupied hours, not elapsed or off-duty hours. */
+export function scheduleOccupiedTimes(schedule: GgsSchedule, staffId: string, date: string, now = new Date()) {
+  const day = scheduleForDay(schedule, staffId, date, now);
+  if (day.status === 'libur') return [];
+  const staff = schedule.staff.find((s) => s.id === staffId);
+  const occupied = new Set(staff?.busy ?? []);
+  return scheduleSlotTimes(day.from, day.to, schedule.stepMinutes).filter((time) => occupied.has(`${date}T${time}`));
+}

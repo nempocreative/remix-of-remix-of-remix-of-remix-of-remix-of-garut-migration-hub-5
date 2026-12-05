@@ -2,6 +2,7 @@
 // Barber and beauty team names are provisional until the owner supplies the final names.
 import ecaPortrait from "./team/eca-portrait.jpeg.asset.json";
 import deniPortrait from "./team/deni-portrait.jpeg.asset.json";
+import pipingPortrait from "./team/piping-portrait.png.asset.json";
 export type TeamMember = { id: string; name?: string; role: string; image: string; note: string; service: string };
 export type TeamGroup = { id: "pria" | "wanita"; label: string; studio: string; intro: string; members: TeamMember[] };
 
@@ -94,9 +95,9 @@ export const TEAM_GROUPS: TeamGroup[] = [
       },
       {
         id: "terapis-2",
-        name: "Viving",
+        name: "Piping",
         role: "Hair Stylist",
-        image: "/team/tim-beauty-5.jpg",
+        image: pipingPortrait.url,
         service: "hair styling",
         note: "Potong, catok, curly, hingga warna rambut—ditata agar terasa seperti dirimu: ringan, percaya diri, dan mudah dirawat setiap hari.",
       },

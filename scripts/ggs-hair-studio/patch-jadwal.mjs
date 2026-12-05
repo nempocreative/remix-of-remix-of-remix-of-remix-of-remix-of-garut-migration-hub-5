@@ -103,3 +103,14 @@ ${homeMarker}
 @media (max-width: 899px) { .ggs-schedule-home__head { flex-direction: column; align-items: flex-start; } }
 `);
 console.log("GGS staff schedule page added");
+fs.appendFileSync(homeCss, '\n' + fs.readFileSync(new URL('./ggs-home-schedule.css', here), 'utf8'));
+// Keep the owner's reasons immediately after the quick-menu grid, before vouchers.
+const home = fs.readFileSync(file, 'utf8');
+const reason = home.match(/      <section className="clearer-promise" data-testid="section-why-ggs">[\s\S]*?      <\/section>/);
+if (!reason) throw new Error('patch-jadwal: why GGS section not found');
+const anchor = '      {vouchers.length > 0 && (';
+const without = home.replace(reason[0], '');
+const homeStart = without.indexOf('function HomePage(');
+const insert = without.indexOf(anchor, homeStart);
+if (insert < 0) throw new Error('patch-jadwal: quick menu end not found');
+fs.writeFileSync(file, without.slice(0, insert) + reason[0] + '\n\n' + without.slice(insert));

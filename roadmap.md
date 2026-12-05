@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] GGS: uji pengiriman booking web, pembacaan admin, dan sambungan data CMS
+- [x] GGS: ganti semua foto Piping dengan unggahan terbaru
+- [x] GGS: rapikan jadwal hari ini dan tampilkan bagian khusus jam kosong/terisi secara dinamis
+- [x] GGS: pindahkan Mengapa memilih GGS tepat di bawah menu grid beranda
+- [x] GGS: longgarkan dan rapikan kartu karyawan beranda di semua ukuran layar
+
 - [x] GGS: sinkronkan terapis cowok Deni pada pilihan booking Home Service Massage
 
 - [x] GGS web: ganti semua foto Eca dengan unggahan terbaru

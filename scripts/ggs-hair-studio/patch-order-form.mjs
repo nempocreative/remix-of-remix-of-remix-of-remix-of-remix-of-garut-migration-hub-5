@@ -9,7 +9,7 @@ for (const name of ["order-message.ts", "diskon.ts", "ggs-order-sheet.tsx", "tea
   fs.copyFileSync(new URL(`./${name}`, import.meta.url), path.join(app, "src", name));
 }
 fs.mkdirSync(path.join(app, "src/team"), { recursive: true });
-for (const name of ["eca-portrait.jpeg.asset.json", "deni-portrait.jpeg.asset.json"]) {
+for (const name of ["eca-portrait.jpeg.asset.json", "deni-portrait.jpeg.asset.json", "piping-portrait.png.asset.json"]) {
   fs.copyFileSync(new URL(`./team/${name}`, import.meta.url), path.join(app, "src/team", name));
 }
 const file = path.join(app, "src/App.tsx");

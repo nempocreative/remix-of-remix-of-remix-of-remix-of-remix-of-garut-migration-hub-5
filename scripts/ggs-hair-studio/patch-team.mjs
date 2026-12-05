@@ -8,7 +8,7 @@ import path from "node:path";
 const app = process.argv[2];
 const here = new URL(".", import.meta.url);
 fs.mkdirSync(path.join(app, "src/team"), { recursive: true });
-for (const name of ["eca-portrait.jpeg.asset.json", "deni-portrait.jpeg.asset.json"]) {
+for (const name of ["eca-portrait.jpeg.asset.json", "deni-portrait.jpeg.asset.json", "piping-portrait.png.asset.json"]) {
   fs.copyFileSync(new URL(`./team/${name}`, here), path.join(app, "src/team", name));
 }
 fs.copyFileSync(new URL("./team-data.ts", here), path.join(app, "src/ggs-team.ts"));
