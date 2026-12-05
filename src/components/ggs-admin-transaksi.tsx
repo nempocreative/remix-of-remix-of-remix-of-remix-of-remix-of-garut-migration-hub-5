@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { batalkanPenjualanGgs, semuaPenjualanGgs, ubahPenjualanGgs } from "@/lib/ggs-admin.functions";
-import { kembalian, rupiah, totalPenjualan, type GgsSale, type GgsSaleItem } from "@/lib/ggs-kasir";
+import { kembalian, rupiah, stafKasir, totalPenjualan, type GgsSale, type GgsSaleItem } from "@/lib/ggs-kasir";
 import { formatWaktuTransaksi, gabungWaktuJakarta, waktuTransaksiJakarta } from "@/lib/ggs-transaksi";
 import { deliverFile } from "@/lib/download";
 import { discountDateAllowed, jakartaToday, type GgsDiscount } from "../../scripts/ggs-hair-studio/diskon";
@@ -236,7 +236,7 @@ function BarisPonsel({ sale: s, diskon, onDetail, onEdit, onDelete }: { sale: Gg
 function FormEdit({ draft, setDraft, diskon, pending, onSubmit }: { draft: Draft; setDraft: (d: Draft) => void; diskon: GgsDiscount[]; pending: boolean; onSubmit: (e: FormEvent) => void }) {
   const total = totalPenjualan(draft.items);
   const dibayar = angka(draft.paid);
-  const anggota = TEAM_GROUPS.find((g) => g.id === draft.studio)?.members ?? [];
+  const anggota = stafKasir(draft.studio);
   const promo = diskon.filter((d) => d.audience === draft.studio && discountDateAllowed(d, draft.date));
   const patch = (p: Partial<Draft>) => setDraft({ ...draft, ...p });
   const ubahItem = (index: number, p: Partial<GgsSaleItem>) => patch({ items: draft.items.map((item, i) => i === index ? { ...item, ...p } : item) });

@@ -2,6 +2,15 @@
 import { z } from "zod";
 import { ggsWaSchema } from "./ggs-wa";
 import { discountDateAllowed, type GgsDiscount } from "../../scripts/ggs-hair-studio/diskon";
+import { TEAM_GROUPS, type TeamMember } from "../../scripts/ggs-hair-studio/team-data";
+
+/** Employees who serve customers of both studios (owner: Deni, therapist). */
+export const STAF_DUA_STUDIO = ["barber-5"];
+/** Who the cashier of a studio can pick: its own team, then the employees shared by both studios. */
+export const stafKasir = (studio: "pria" | "wanita"): TeamMember[] => [
+  ...(TEAM_GROUPS.find((g) => g.id === studio)?.members ?? []),
+  ...TEAM_GROUPS.filter((g) => g.id !== studio).flatMap((g) => g.members.filter((m) => STAF_DUA_STUDIO.includes(m.id))),
+];
 
 export const ggsSaleItemSchema = z.object({
   name: z.string().trim().min(1).max(120),

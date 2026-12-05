@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buatStruk, poinStruk, poinPelanggan } from "./ggs-struk";
+import { barisStruk, buatStruk, poinStruk, poinPelanggan } from "./ggs-struk";
 
 describe("struk GGS", () => {
   it("transaksi Rp1 juta mendapat 1000 poin", () => { expect(poinStruk(1_000_000)).toBe(1_000); });
@@ -22,5 +22,18 @@ describe("struk GGS", () => {
     const s = buatStruk({ id: "abcdef123456", createdAt: "2026-12-04T10:00:00Z", studio: "pria", customer: "Budi", staffId: "",
       items: [{ name: "Potong", price: 50000, qty: 1 }], total: 50000, paid: 50000, payment: "tunai", note: "" }, "");
     expect(s.poin).toBe(0);
+  });
+  it("baris struk memuat hitungan yang sama: subtotal, total, diterima, kembali, poin", () => {
+    const s = buatStruk({ id: "abcdef123456", createdAt: "2026-12-04T10:00:00Z", studio: "pria", customer: "Budi", customerWa: "081234567890", staffId: "x",
+      items: [{ name: "Potong", price: 35000, qty: 2 }, { name: "Cukur", price: 15000, qty: 1 }], total: 85000, paid: 100000, payment: "tunai", note: "" }, "Andi");
+    const kolom = Object.fromEntries(barisStruk(s).flatMap((b) => (b.jenis === "kolom" ? [[b.kiri, b.kanan]] : [])));
+    expect(kolom).toMatchObject({ "2 x Rp35.000": "Rp70.000", "1 x Rp15.000": "Rp15.000", TOTAL: "Rp85.000", Bayar: "Tunai", Diterima: "Rp100.000", Kembali: "Rp15.000", Pelanggan: "Budi", Dilayani: "Andi" });
+    expect(barisStruk(s).some((b) => b.jenis === "tengah" && b.teks === "Poin didapat: 85")).toBe(true);
+  });
+  it("struk non tunai tidak menampilkan uang diterima dan kembalian", () => {
+    const s = buatStruk({ id: "abcdef123456", createdAt: "2026-12-04T10:00:00Z", studio: "wanita", customer: "", staffId: "",
+      items: [{ name: "Creambath", price: 60000, qty: 1 }], total: 60000, paid: 60000, payment: "qris", note: "" }, "");
+    const kiri = barisStruk(s).flatMap((b) => (b.jenis === "kolom" ? [b.kiri] : []));
+    expect(kiri).toContain("TOTAL"); expect(kiri).not.toContain("Diterima"); expect(kiri).not.toContain("Kembali");
   });
 });

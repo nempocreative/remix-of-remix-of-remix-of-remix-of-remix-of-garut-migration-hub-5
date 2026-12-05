@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dashboardPenjualan, diskonUntukPenjualan, ggsSaleSchema, kembalian, periodeDashboard, rentangHariJakarta, ringkasanPenjualan, totalPenjualan, type GgsSale } from "./ggs-kasir";
+import { dashboardPenjualan, diskonUntukPenjualan, ggsSaleSchema, kembalian, periodeDashboard, rentangHariJakarta, ringkasanPenjualan, stafKasir, totalPenjualan, type GgsSale } from "./ggs-kasir";
 import { gabungWaktuJakarta, ggsSaleEditSchema, transaksiKeCsv, waktuTransaksiJakarta } from "./ggs-transaksi";
 
 const sale = { studio: "pria" as const, customer: "", staffId: "barber-1", note: "", items: [{ name: "Potong", price: 25000, qty: 2 }, { name: "Cuci", price: 10000, qty: 1 }] };
@@ -102,3 +102,15 @@ describe("GGS transaction dashboard", () => {
     expect(periodeDashboard("bulan", "2026-12-05")).toEqual({ from: "2026-12-01", to: "2026-12-05" });
   });
 });
+
+describe("karyawan di kasir", () => {
+  it("Deni (terapis) bisa dipilih di kasir cowok dan cewek, satu kali saja", () => {
+    for (const studio of ["pria", "wanita"] as const)
+      expect(stafKasir(studio).filter((m) => m.name === "Deni")).toHaveLength(1);
+  });
+  it("karyawan lain hanya ada di kasir studionya", () => {
+    expect(stafKasir("wanita").some((m) => m.name === "Sandi")).toBe(false);
+    expect(stafKasir("pria").some((m) => m.name === "Anggi")).toBe(false);
+  });
+});
+

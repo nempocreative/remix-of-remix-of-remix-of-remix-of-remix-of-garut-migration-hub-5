@@ -64,3 +64,6 @@
 - [x] GGS admin: ikon bintang di kartu "Non tunai" diganti ikon kode QR
 - [x] GGS Booking: kalender mingguan, notifikasi booking web, peringatan bentrok, tombol Ke Kasir
 - [x] GGS beranda: Home Service Massage (Tim Terapis, harga pricelist, ongkos menyesuaikan)
+
+- [x] GGS kasir: cek hitungan, sinkron data, struk sesuai kertas 58 mm, dan cetak Bluetooth (simulasi teruji; printer fisik belum diuji)
+- [x] GGS kasir: Deni (terapis) bisa dipilih di kasir cowok dan cewek

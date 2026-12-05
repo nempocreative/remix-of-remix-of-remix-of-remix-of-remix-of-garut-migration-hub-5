@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { daftarLayanan } from "@/lib/ggs-layanan";
 import { batalkanPenjualanGgs, catatPenjualanGgs, daftarPenjualanGgs } from "@/lib/ggs-admin.functions";
-import { bagiHasil, kembalian, ringkasanPenjualan, rupiah, totalPenjualan, type GgsSale, type GgsShare } from "@/lib/ggs-kasir";
+import { bagiHasil, kembalian, stafKasir, ringkasanPenjualan, rupiah, totalPenjualan, type GgsSale, type GgsShare } from "@/lib/ggs-kasir";
 import { activeDiscounts, discountDateAllowed, discountOfferPrice, discountPrice, jakartaToday, type GgsDiscount } from "../../scripts/ggs-hair-studio/diskon";
 import { TEAM_GROUPS } from "../../scripts/ggs-hair-studio/team-data";
 
@@ -67,7 +67,7 @@ export function KasirGgs({ studio, diskon, layananCms, awal }: { studio: Studio;
   const nilaiBagi = bagi.type === "persen" ? Math.min(100, Math.max(0, Number(bagi.value) || 0)) : Math.min(total, angka(bagi.value));
   const share: GgsShare | undefined = staf[studio] && nilaiBagi > 0 ? { type: bagi.type, value: nilaiBagi } : undefined;
   const bagian = bagiHasil(total, share);
-  const anggota = TEAM_GROUPS.find((g) => g.id === studio)?.members ?? [];
+  const anggota = stafKasir(studio);
   const diskonAktif = activeDiscounts(diskon, today).filter((d) => d.audience === studio && discountDateAllowed(d, today));
   const layanan = useMemo(() => keKasir(layananCms).filter((s) => s.audience === studio), [studio, layananCms]);
   const daftarKategori = useMemo(() => [...new Set(layanan.map((s) => s.category))], [layanan]);
