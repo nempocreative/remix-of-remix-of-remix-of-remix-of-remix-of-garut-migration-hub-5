@@ -5,7 +5,7 @@ import { emptyOrderFields, prepareOrder, type GgsOrder } from '../../scripts/ggs
 
 describe('Harga Home Service Massage', () => {
   it.each([
-    ['Massage 60 menit', 90000], ['Massage 90 menit', 120000], ['Massage & reflexology', 140000],
+    ['Massage 60 menit', 120000], ['Massage & reflexology', 140000],
     ['Massage, refleksi & totok wajah', 200000], ['Massage, refleksi & scrub', 200000],
     ['Massage, refleksi & kerok', 195000], ['Massage, scrub & masker badan', 180000],
     ['Refleksi 60 menit', 95000], ['Kerok', 50000], ['Bekam kering', 50000],
@@ -20,7 +20,7 @@ describe('Harga Home Service Massage', () => {
     expect(homeNailServices([{ group: 'Nail Art', title: 'Nail Art & Design', items: [['Kuku asli motif', '75.000']] }])[0]?.price).toBe('75.000');
   });
 });
-const order: GgsOrder = { kind: 'home-service', studio: 'wanita', item: 'Massage 60 menit', price: 'Rp90.000', category: 'Home Service Massage', homeService: true };
+const order: GgsOrder = { kind: 'home-service', studio: 'wanita', item: 'Massage 60 menit', price: 'Rp120.000', category: 'Home Service Massage', homeService: true };
 const fields = { ...emptyOrderFields(order), gender: 'wanita' as const, name: 'Nana', phone: '081234567890', date: '2026-12-08', time: '14:00', address: 'Jl. Ciledug No. 12 Garut', staffId: 'massage-wanita', notes: 'Patokan gerbang hijau' };
 it('massage wajib memilih terapis, bukan hairstylist atau siapa saja', () => {
   expect(prepareOrder(order, { ...fields, staffId: 'any' }, '2026-12-05').ok).toBe(false);
@@ -41,6 +41,6 @@ it('detail lengkap dan ongkos ditanggung pelanggan masuk ke WhatsApp admin Beaut
   const r = prepareOrder(order, fields, '2026-12-05');
   if (!r.ok) throw new Error(r.error);
   expect(r.number).toBe('6282342777723');
-  for (const value of ['Nana', '081234567890', 'Massage 60 menit', 'Rp90.000', 'Siti (Terapis)', '8 Desember 2026', '14.00 WIB', fields.address, fields.notes]) expect(r.text).toContain(value);
+  for (const value of ['Nana', '081234567890', 'Massage 60 menit', 'Rp120.000', 'Siti (Terapis)', '8 Desember 2026', '14.00 WIB', fields.address, fields.notes]) expect(r.text).toContain(value);
   expect(r.text).toContain('Ongkos kunjungan ditanggung pelanggan.');
 });

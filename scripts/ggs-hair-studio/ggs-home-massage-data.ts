@@ -1,7 +1,6 @@
 // Dedicated home-visit prices; studio prices remain unchanged.
 export const HOME_MASSAGE = [
-  { name: 'Massage 60 menit', price: 90000 },
-  { name: 'Massage 90 menit', price: 120000 },
+  { name: 'Massage 60 menit', price: 120000 },
   { name: 'Massage & reflexology', price: 140000 },
   { name: 'Massage, refleksi & totok wajah', price: 200000 },
   { name: 'Massage, refleksi & scrub', price: 200000 },
