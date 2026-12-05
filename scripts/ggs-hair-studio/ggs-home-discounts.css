@@ -1,0 +1,63 @@
+/* Homepage-only coupon presentation; discount data and the full promo page stay unchanged. */
+.ggs-deals:not(.ggs-deals--page) {
+  --deal-bg: var(--clearer-paper);
+  --deal-paper: #fff;
+  --deal-ink: #27232a;
+  --deal-muted: #746c77;
+  --deal-line: #eadfe5;
+  --deal-accent: #a93660;
+  --deal-tint: #faedf2;
+  --deal-stub: #87304e;
+  --deal-on-stub: #fff;
+  --deal-shadow: 0 5px 18px rgb(66 31 47 / 6%);
+  background: var(--deal-bg);
+  border-block: 1px solid var(--deal-line);
+}
+.ggs-deals:not(.ggs-deals--page) .ggs-deals__head { align-items: center; margin-bottom: 24px; gap: 16px; }
+.ggs-deals__eyebrow { display: flex; align-items: center; gap: 8px; color: var(--deal-accent); font-size: 11px; font-weight: 700; letter-spacing: 0; margin: 0 0 10px; }
+.ggs-deals__eyebrow svg { width: 17px; height: 17px; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deals__head h2 { font-size: 40px; line-height: 1.12; margin: 0 0 8px; letter-spacing: 0; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deals__head-text > p:last-child { color: var(--deal-muted); font-size: 14px; }
+.ggs-deals__actions { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+.ggs-deals__all { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--deal-accent); font-size: 13px; font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--deal-line); }
+.ggs-deals__all svg { width: 16px; height: 16px; transition: transform 180ms ease; }
+.ggs-deals__all:hover svg { transform: translateX(3px); }
+.ggs-deals__all:focus-visible { outline: 2px solid var(--deal-accent); outline-offset: 4px; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deals__nav { display: flex; gap: 6px; padding: 0; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deals__arrow { width: 40px; height: 40px; display: grid; place-items: center; border-color: var(--deal-line); background: var(--deal-paper); color: var(--deal-ink); }
+.ggs-deals__arrow svg { width: 18px; height: 18px; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deals__arrow:hover { background: var(--deal-tint); color: var(--deal-accent); transform: none; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deals__row { gap: 16px; padding: 4px 4px 18px; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal { flex-basis: 380px; grid-template-columns: minmax(0, 1fr) 96px; min-height: 256px; filter: none; border-radius: 8px; box-shadow: var(--deal-shadow); }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal:hover { transform: translateY(-3px); }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__main { gap: 10px; padding: 20px; border: 1px solid var(--deal-line); border-right: 0; border-radius: 8px 0 0 8px; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__studio { align-self: flex-start; color: var(--deal-accent); background: var(--deal-tint); font-size: 10px; letter-spacing: 0; padding: 5px 8px; border-radius: 4px; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__title { font-size: 26px; line-height: 1.12; letter-spacing: 0; overflow-wrap: anywhere; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__price { flex-wrap: wrap; gap: 4px 10px; margin-top: 0; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__price b { color: var(--deal-accent); font-size: 22px; line-height: 1.3; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__price s,
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__price small { color: var(--deal-muted); font-size: 12px; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__terms { color: var(--deal-muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__until { display: flex; align-items: center; gap: 6px; color: var(--deal-muted); font-size: 10px; line-height: 1.5; letter-spacing: 0; padding-top: 12px; }
+.ggs-deal__until svg { width: 13px; height: 13px; flex-shrink: 0; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__stub { background: var(--deal-stub); color: var(--deal-on-stub); border-color: var(--deal-line); transform: none; border-radius: 0 8px 8px 0; gap: 10px; padding: 16px 8px; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal--pria { --deal-accent: var(--deal-ink); --deal-stub: var(--deal-ink); --deal-tint: var(--deal-bg); }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__stub::after { display: none; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__stub small { font-size: 9px; letter-spacing: 0; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__pct { font-size: 36px; letter-spacing: 0; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__pct--word { font-family: inherit; font-size: 12px; line-height: 1.6; font-weight: 700; padding: 0; }
+.ggs-deals:not(.ggs-deals--page) .ggs-deal__cta { display: flex; align-items: center; gap: 4px; border: 0; border-top: 1px solid currentColor; border-radius: 0; padding: 12px 0 0; margin-top: 16px; letter-spacing: 0 !important; }
+.ggs-deal__cta svg { width: 12px; height: 12px; }
+@media (max-width: 699px) {
+  .ggs-deals:not(.ggs-deals--page) .ggs-deals__head { flex-wrap: wrap; margin-bottom: 18px; }
+  .ggs-deals:not(.ggs-deals--page) .ggs-deals__head h2 { font-size: 32px; }
+  .ggs-deals__actions { width: 100%; justify-content: space-between; }
+  .ggs-deals:not(.ggs-deals--page) .ggs-deal { flex-basis: min(88vw, 360px); grid-template-columns: minmax(0, 1fr) 82px; }
+  .ggs-deals:not(.ggs-deals--page) .ggs-deal__main { padding: 16px; }
+  .ggs-deals:not(.ggs-deals--page) .ggs-deal__title { font-size: 24px; }
+  .ggs-deals:not(.ggs-deals--page) .ggs-deal__price b { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ggs-deals__all svg { transition: none; }
+  .ggs-deals:not(.ggs-deals--page) .ggs-deal:hover { transform: none; }
+}

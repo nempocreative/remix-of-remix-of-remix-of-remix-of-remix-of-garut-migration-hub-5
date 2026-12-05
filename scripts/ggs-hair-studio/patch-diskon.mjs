@@ -45,13 +45,16 @@ s = s.replace(fnAnchor, `function HomeDiscounts() {
     <section className="ggs-deals" ref={dealsRef} aria-labelledby="home-deals-title" data-testid="section-home-discounts">
       <div className="ggs-deals__head">
         <div className="ggs-deals__head-text">
-          <p className="clearer-kicker">PROMO BERLAKU</p>
-          <h2 id="home-deals-title">Diskon<br /><em>yang sedang aktif.</em></h2>
-          <p>Sobek tiketnya: tekan kartu untuk booking promo langsung lewat WhatsApp studionya.</p>
+          {page ? <p className="clearer-kicker">PROMO BERLAKU</p> : <p className="ggs-deals__eyebrow"><TicketPercent aria-hidden="true" />{list.length} PROMO AKTIF</p>}
+          <h2 id="home-deals-title">{page ? <>Diskon<br /><em>yang sedang aktif.</em></> : <>Diskon spesial <em>GGS.</em></>}</h2>
+          <p>{page ? 'Penawaran spesial untuk perawatan favoritmu.' : 'Perawatan favorit, harga lebih hemat.'}</p>
         </div>
+        <div className="ggs-deals__actions">
+        {!page && <Link href="/diskon" className="ggs-deals__all">Semua promo <ArrowUpRight aria-hidden="true" /></Link>}
         <div className="ggs-deals__nav">
-          <button type="button" className="ggs-deals__arrow" aria-label="Geser daftar diskon ke kiri" onClick={() => scrollDeals(-1)} data-testid="btn-home-discounts-prev">&larr;</button>
-          <button type="button" className="ggs-deals__arrow" aria-label="Geser daftar diskon ke kanan" onClick={() => scrollDeals(1)} data-testid="btn-home-discounts-next">&rarr;</button>
+          <button type="button" className="ggs-deals__arrow" aria-label="Geser daftar diskon ke kiri" title="Promo sebelumnya" onClick={() => scrollDeals(-1)} data-testid="btn-home-discounts-prev"><ArrowLeft aria-hidden="true" /></button>
+          <button type="button" className="ggs-deals__arrow" aria-label="Geser daftar diskon ke kanan" title="Promo berikutnya" onClick={() => scrollDeals(1)} data-testid="btn-home-discounts-next"><ArrowRight aria-hidden="true" /></button>
+        </div>
         </div>
       </div>
       <div className="ggs-deals__row" role="list" aria-label="Diskon aktif">
@@ -73,12 +76,12 @@ s = s.replace(fnAnchor, `function HomeDiscounts() {
               <strong className="ggs-deal__title">{deal.title}</strong>
               <span className="ggs-deal__price">{deal.normalPrice ? <s>{discountPrice(deal.normalPrice)}</s> : <small>Harga promo</small>} <b>{discountOfferPrice(deal)}</b></span>
               <span className="ggs-deal__terms">{deal.terms}</span>
-              <span className="ggs-deal__until">Berlaku s/d {discountEndLabel(deal.end)}</span>
+              <span className="ggs-deal__until">{!page && <CalendarDays aria-hidden="true" />}Berlaku s/d {discountEndLabel(deal.end)}</span>
             </span>
             <span className="ggs-deal__stub" aria-hidden="true">
               <small>{discountIsPercent(deal) ? 'DISKON' : 'SPESIAL'}</small>
               <span className={discountIsPercent(deal) ? 'ggs-deal__pct' : 'ggs-deal__pct ggs-deal__pct--word'}>{deal.label}</span>
-              <small className="ggs-deal__cta">Booking</small>
+              <small className="ggs-deal__cta">Booking {!page && <ArrowUpRight aria-hidden="true" />}</small>
             </span>
           </button>
         )))}
@@ -139,3 +142,4 @@ ${marker}
 @media (prefers-reduced-motion: reduce) { .ggs-deal { transition: none; } .ggs-deal:hover, .ggs-deal:focus-visible { transform: none; } }
 `);
 console.log("GGS home page shows active discounts");
+fs.appendFileSync(css, '\n' + fs.readFileSync(new URL('./ggs-home-discounts.css', here), 'utf8'));
