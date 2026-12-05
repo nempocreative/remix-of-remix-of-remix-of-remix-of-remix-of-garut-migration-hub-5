@@ -2,8 +2,7 @@
 // with a tidy message (order-message.ts). Copied into the app by patch-order-form.mjs.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, MessageCircle, X } from 'lucide-react';
-import { TEAM_GROUPS } from './team-data';
-import { STUDIO, emptyOrderFields, prepareOrder, type GgsOrder, type GgsOrderFields } from './order-message';
+import { STUDIO, emptyOrderFields, orderStudio, orderStaff, prepareOrder, type GgsOrder, type GgsOrderFields } from './order-message';
 import { openGgsWhatsApp } from './ggs-whatsapp';
 import pricelistPria from './pricelist-pria.json';
 import pricelistWanita from './pricelist-wanita.json';
@@ -62,13 +61,12 @@ export function GgsOrderSheet() {
   }, [order]);
 
   if (!order || !fields) return null;
-  const studio = order.chooseStudio ? fields.studio : order.studio;
+  const studio = orderStudio(order, fields);
   const s = STUDIO[studio];
   const product = order.kind === 'produk';
   const editableItem = !order.item;
   const massage = order.category === 'Home Service Massage';
   const nail = order.category === 'Home Service Nail Art';
-  const group = TEAM_GROUPS.find((g) => g.id === studio);
   const list = editableItem && massage ? HOME_MASSAGE.map((s) => ({ name: s.name, price: s.price.toLocaleString('id-ID'), category: 'Home Service Massage' })) : editableItem && nail ? homeNailServices(liveLayanan.wanita).map((s) => ({ ...s, category: 'Home Service Nail Art' })) : editableItem ? (liveLayanan[studio] as Section[]).flatMap((section) => section.items.map(([name, price]) => ({ name, price, category: section.title }))) : [];
   const typed = list.find((x) => x.name.toLowerCase() === fields.item.trim().toLowerCase());
   const effective: GgsOrder = editableItem && typed ? { ...order, category: typed.category, price: `Rp${typed.price}` } : order;
@@ -146,7 +144,7 @@ export function GgsOrderSheet() {
                 <label>Jam (WIB)<input required type="time" value={fields.time} onChange={(e) => update('time', e.target.value)} data-testid="input-order-time" /></label>
               </div>
               <div className="ggs-order__grid">
-                <label>{massage ? 'Terapis pilihan' : nail ? 'Nailist pilihan' : 'Staf pilihan'}<select required={massage || nail} value={fields.staffId} onChange={(e) => update('staffId', e.target.value)} data-testid="select-order-staff"><option value="any">{massage ? "Pilih terapis" : nail ? "Pilih nailist" : "Siapa saja yang tersedia"}</option>{group?.members.filter((m) => massage ? m.role === "Terapis" : nail ? m.role === "Nailist" : true).map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role} · {m.role}</option>)}</select></label>
+                <label>{massage ? 'Terapis pilihan' : nail ? 'Nailist pilihan' : 'Staf pilihan'}<select required={massage || nail} value={fields.staffId} onChange={(e) => update('staffId', e.target.value)} data-testid="select-order-staff"><option value="any">{massage ? "Pilih terapis" : nail ? "Pilih nailist" : "Siapa saja yang tersedia"}</option>{orderStaff(order, studio).map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role} · {m.role}</option>)}</select></label>
                 <label>Tempat<select disabled={order.homeService} value={fields.place} onChange={(e) => update('place', e.target.value as 'studio' | 'rumah')} data-testid="select-order-place"><option value="studio">Datang ke studio</option><option value="rumah">Home Service (ke rumah)</option></select></label>
               </div>
             </>

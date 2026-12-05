@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] GGS: sinkronkan terapis cowok Deni pada pilihan booking Home Service Massage
+
 - [x] GGS web: ganti semua foto Eca dengan unggahan terbaru
 - [x] GGS web: ganti semua foto Deni dengan unggahan terbaru
 

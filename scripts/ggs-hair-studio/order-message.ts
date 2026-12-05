@@ -97,6 +97,22 @@ export const staffLabel = (studio: GgsStudio, staffId: string) => {
   return member ? `${member.name ?? member.role} (${member.role})` : null;
 };
 
+/** Home massage therapists can come from either team; preserve their original IDs. */
+export const orderStudio = (order: GgsOrder, fields: GgsOrderFields): GgsStudio => {
+  if (order.homeService && order.category === 'Home Service Massage') {
+    const team = TEAM_GROUPS.find((g) => g.members.some((m) => m.id === fields.staffId && m.role === 'Terapis'));
+    if (team) return team.id;
+  }
+  return order.chooseStudio ? fields.studio : order.studio;
+};
+
+export const orderStaff = (order: GgsOrder, studio: GgsStudio) => {
+  const massage = order.homeService && order.category === 'Home Service Massage';
+  const role = massage ? 'Terapis' : order.category === 'Home Service Nail Art' ? 'Nailist' : null;
+  return TEAM_GROUPS.filter((g) => massage || g.id === studio).flatMap((g) => g.members)
+    .filter((m) => !role || m.role === role);
+};
+
 export type PreparedOrder = { ok: true; number: string; text: string } | { ok: false; error: string };
 
 export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: string): PreparedOrder {
@@ -104,7 +120,7 @@ export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: stri
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Periksa isian formulir.' };
   const f = parsed.data;
   if (!f.gender) return { ok: false, error: 'Pilih jenis kelamin pelanggan.' };
-  const studio = order.chooseStudio ? f.studio : order.studio;
+  const studio = orderStudio(order, f);
   const product = order.kind === 'produk';
   const item = (order.item ?? f.item).trim();
   if (item.length < 2) return { ok: false, error: product ? 'Tulis produk yang ingin dipesan.' : 'Tulis layanan yang diinginkan.' };
