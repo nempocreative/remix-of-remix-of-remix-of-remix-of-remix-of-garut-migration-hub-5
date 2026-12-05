@@ -53,6 +53,11 @@ export const keluarAdminGgs = createServerFn({ method: "POST" }).handler(async (
 // Each booking is a private CMS row, never part of the public CMS key allowlist.
 export const muatBookingGgs = createServerFn({ method: "GET" }).handler(async (): Promise<GgsBooking[]> => {
   await wajibAdmin();
+  return semuaBookingGgs();
+});
+
+// Plain helper so the backup can read bookings without calling another server function.
+async function semuaBookingGgs(): Promise<GgsBooking[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const rows: GgsBooking[] = [];
   for (let offset = 0; ; offset += 1000) {
@@ -65,7 +70,7 @@ export const muatBookingGgs = createServerFn({ method: "GET" }).handler(async ()
     if (!data || data.length < 1000) break;
   }
   return rows;
-});
+}
 
 export const simpanBookingGgs = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => ggsBookingSchema.parse(input))
@@ -297,7 +302,7 @@ export const semuaPenjualanGgs = createServerFn({ method: "GET" })
 // Menu "Backup data": download everything GGS admin owns, and put a backup file back.
 export const unduhBackupGgs = createServerFn({ method: "GET" }).handler(async () => {
   await wajibAdmin();
-  const { GGS_BACKUP_FORMAT } = await import("./ggs-backup");
+  const { GGS_BACKUP_FORMAT, GGS_BACKUP_SETTINGS } = await import("./ggs-backup");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: cms, error } = await supabaseAdmin.from("ggs_cms").select("key, data");
   if (error) throw new Error("Backup belum bisa dibuat. Coba lagi.");
@@ -309,8 +314,8 @@ export const unduhBackupGgs = createServerFn({ method: "GET" }).handler(async ()
     if (!data || data.length < 1000) break;
   }
   const pengaturan: Record<string, unknown> = {};
-  for (const r of cms ?? []) if (r.key === "jadwal" || r.key === "diskon") pengaturan[r.key] = r.data;
-  const booking = await muatBookingGgs();
+  for (const r of cms ?? []) if ((GGS_BACKUP_SETTINGS as readonly string[]).includes(r.key)) pengaturan[r.key] = r.data;
+  const booking = await semuaBookingGgs();
   return JSON.stringify({ format: GGS_BACKUP_FORMAT, dibuat: new Date().toISOString(), pengaturan, transaksi, booking });
 });
 
@@ -318,7 +323,7 @@ export const pulihkanBackupGgs = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ teks: z.string().min(2).max(50_000_000) }).parse(input))
   .handler(async ({ data }) => {
     await wajibAdmin();
-    const { bacaBackupGgs } = await import("./ggs-backup");
+    const { bacaBackupGgs, GGS_BACKUP_SETTINGS } = await import("./ggs-backup");
     const r = bacaBackupGgs(data.teks);
     if (!r.ok) throw new Error(r.pesan);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -328,8 +333,10 @@ export const pulihkanBackupGgs = createServerFn({ method: "POST" })
       const { error } = await supabaseAdmin.from("ggs_cms").upsert(bookings.slice(i, i + 500), { onConflict: "key", ignoreDuplicates: true });
       if (error) throw new Error("Booking gagal dipulihkan. Coba lagi.");
     }
-    const { jadwal, diskon } = r.backup.pengaturan;
-    const rows = [...(jadwal ? [{ key: "jadwal", data: jadwal, updated_at: now }] : []), ...(diskon ? [{ key: "diskon", data: diskon, updated_at: now }] : [])];
+    const rows = GGS_BACKUP_SETTINGS.flatMap((key) => {
+      const isi = r.backup.pengaturan[key];
+      return isi ? [{ key, data: isi as never, updated_at: now }] : [];
+    });
     if (rows.length) {
       const { error } = await supabaseAdmin.from("ggs_cms").upsert(rows);
       if (error) throw new Error("Pengaturan gagal dipulihkan. Coba lagi.");

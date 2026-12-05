@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pulihkanBackupGgs, unduhBackupGgs } from "@/lib/ggs-admin.functions";
-import { bacaBackupGgs, namaFileBackupGgs } from "@/lib/ggs-backup";
+import { bacaBackupGgs, isiPengaturanBackup, namaFileBackupGgs } from "@/lib/ggs-backup";
 
 function unduh(teks: string, nama: string) {
   const url = URL.createObjectURL(new Blob([teks], { type: "application/json" }));
@@ -28,7 +28,7 @@ export function BackupGgs() {
     onSuccess: (teks) => {
       const r = bacaBackupGgs(teks);
       const n = r.ok ? r.backup.transaksi.length : 0;
-      setSiap({ teks, nama: namaFileBackupGgs(new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" })), ringkas: `${n} transaksi, jadwal dan diskon` });
+      setSiap({ teks, nama: namaFileBackupGgs(new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" })), ringkas: [`${n} transaksi`, ...(r.ok ? isiPengaturanBackup(r.backup.pengaturan) : [])].join(", ") });
     },
   });
   const mPulih = useMutation({
@@ -46,7 +46,7 @@ export function BackupGgs() {
     const teks = await f.text();
     const r = bacaBackupGgs(teks);
     if (!r.ok) { setPesan(r.pesan); return; }
-    const p = Object.keys(r.backup.pengaturan).join(" dan ") || "tanpa pengaturan";
+    const p = isiPengaturanBackup(r.backup.pengaturan).join(", ") || "tanpa pengaturan";
     setFile({ teks, ringkas: `${f.name}: ${r.backup.transaksi.length} transaksi, ${p}, dibuat ${new Date(r.backup.dibuat).toLocaleString("id-ID")}` });
   }
 
@@ -54,8 +54,8 @@ export function BackupGgs() {
     <div className="mt-6 grid gap-4 lg:grid-cols-2">
       <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="text-lg font-semibold">Unduh backup</h2>
-        <p className="mt-1 text-sm text-[#6b5a4a]">Satu file berisi jadwal karyawan, diskon, dan semua transaksi kasir (termasuk bagi hasil). Simpan di tempat aman.</p>
-        <p className="mt-3 border-l-2 border-primary pl-3 text-sm text-muted-foreground">Sebelum remix, unduh backup terbaru. Setelah remix, pulihkan file ini agar transaksi dan perubahan jadwal/promo tidak tertinggal. Foto, akun, dan data website lainnya tidak termasuk backup GGS.</p>
+        <p className="mt-1 text-sm text-[#6b5a4a]">Satu file berisi jadwal karyawan, diskon, layanan beserta harganya, booking, dan semua transaksi kasir (termasuk bagi hasil). Simpan di tempat aman.</p>
+        <p className="mt-3 border-l-2 border-primary pl-3 text-sm text-muted-foreground">Sebelum remix, unduh backup terbaru. Setelah remix, pulihkan file ini agar transaksi dan perubahan jadwal, promo, dan layanan tidak tertinggal. Foto, akun, dan data website lainnya tidak termasuk backup GGS.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={() => { setSiap(null); mBuat.mutate(); }} disabled={mBuat.isPending} variant="outline">
             {mBuat.isPending ? "Menyiapkan…" : "Siapkan backup"}
@@ -67,7 +67,7 @@ export function BackupGgs() {
       </section>
       <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="text-lg font-semibold">Pulihkan dari backup</h2>
-        <p className="mt-1 text-sm text-[#6b5a4a]">Jadwal dan diskon diganti dengan isi file. Transaksi yang hilang dikembalikan; transaksi yang masih ada tidak diubah.</p>
+        <p className="mt-1 text-sm text-[#6b5a4a]">Jadwal, diskon, dan layanan diganti dengan isi file. Transaksi yang hilang dikembalikan; transaksi yang masih ada tidak diubah.</p>
         <input ref={input} type="file" accept="application/json,.json" aria-label="File backup GGS" className="mt-4 block w-full text-sm" onChange={(e) => void pilih(e.target.files?.[0])} />
         {file && (
           <div className="mt-3 rounded-lg bg-[#f5f1e9] p-3 text-sm">

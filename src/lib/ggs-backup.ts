@@ -1,6 +1,6 @@
-// Browser-safe format of the GGS admin "Backup data" file: settings (jadwal, diskon) plus cashier transactions.
+// Browser-safe format of the GGS admin "Backup data" file: settings (jadwal, diskon, layanan) plus cashier transactions.
 import { z } from "zod";
-import { ggsDiscountListSchema, ggsScheduleSchema } from "./ggs-cms";
+import { ggsDiscountListSchema, ggsLayananSchema, ggsScheduleSchema } from "./ggs-cms";
 import { ggsWaSchema } from "./ggs-wa";
 import { ggsBookingSchema } from "./ggs-booking";
 
@@ -28,7 +28,7 @@ export const ggsBackupSaleSchema = z.object({
 export const ggsBackupSchema = z.object({
   format: z.literal(GGS_BACKUP_FORMAT),
   dibuat: z.string(),
-  pengaturan: z.object({ jadwal: ggsScheduleSchema.optional(), diskon: ggsDiscountListSchema.optional() }),
+  pengaturan: z.object({ jadwal: ggsScheduleSchema.optional(), diskon: ggsDiscountListSchema.optional(), layanan: ggsLayananSchema.optional() }),
   transaksi: z.array(ggsBackupSaleSchema).max(200_000),
   booking: z.array(ggsBookingSchema).max(100_000).default([]),
 });
@@ -41,6 +41,13 @@ export function bacaBackupGgs(teks: string): { ok: true; backup: GgsBackup } | {
   const r = ggsBackupSchema.safeParse(json);
   if (!r.success) return { ok: false, pesan: "File bukan backup GGS yang valid atau isinya rusak." };
   return { ok: true, backup: r.data };
+}
+
+/** The saved settings a backup carries; every setting the admin can edit must be listed here. */
+export const GGS_BACKUP_SETTINGS = ["jadwal", "diskon", "layanan"] as const;
+const NAMA_PENGATURAN: Record<(typeof GGS_BACKUP_SETTINGS)[number], string> = { jadwal: "jadwal", diskon: "diskon", layanan: "layanan & harga" };
+export function isiPengaturanBackup(pengaturan: GgsBackup["pengaturan"]) {
+  return GGS_BACKUP_SETTINGS.filter((k) => pengaturan[k] !== undefined).map((k) => NAMA_PENGATURAN[k]);
 }
 
 export function namaFileBackupGgs(tanggal: string) {
