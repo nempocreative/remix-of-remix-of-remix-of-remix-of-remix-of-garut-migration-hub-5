@@ -8,6 +8,13 @@
       "when": 1796449486225,
       "tag": "0000_nempo_team_ggs_lomba_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796449758566,
+      "tag": "0001_tighten_influencers_and_page_content_rls",
+      "breakpoints": true
     }
   ]
 }
