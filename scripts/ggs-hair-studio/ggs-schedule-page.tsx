@@ -151,7 +151,7 @@ export function GgsSchedulePage() {
   );
 }
 
-/** Home attendance and separate live availability board share the saved staff schedule. */
+/** Home schedule: the people on duty and their free or occupied hours in one board. */
 export function GgsScheduleHome() {
   const schedule = useGgsLive('jadwal', bundledSchedule);
   const [now, setNow] = useState(() => new Date());
@@ -162,37 +162,61 @@ export function GgsScheduleHome() {
     return () => window.clearInterval(timer);
   }, []);
   const today = jakartaToday(now);
-  const group = SCHEDULE_TEAM_GROUPS.find(g => g.id === studio);
-  const rows = (group?.members ?? []).map(member => ({ member, state: scheduleForDay(schedule, member.id, today, now), busy: scheduleOccupiedTimes(schedule, member.id, today, now) }));
-  const working = rows.filter(r => r.state.status === 'masuk').length;
+  const rows = (SCHEDULE_TEAM_GROUPS.find((g) => g.id === studio)?.members ?? []).map((member) => ({
+    member,
+    state: scheduleForDay(schedule, member.id, today, now),
+    taken: scheduleOccupiedTimes(schedule, member.id, today, now),
+  }));
+  const working = rows.filter((r) => r.state.status === 'masuk').length;
   const free = rows.reduce((n, r) => n + r.state.slots.length, 0);
-  const busy = rows.reduce((n, r) => n + r.busy.length, 0);
+  const busyTotal = rows.reduce((n, r) => n + r.taken.length, 0);
   const book = (id: string, time: string) => openGgsOrder({ kind: 'layanan', studio, staffId: id, date: today, time, source: 'Beranda · Jadwal Karyawan' });
   const date = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long' }).format(now);
-  return <>
+  return (
     <section className="ggs-today" aria-labelledby="home-schedule-title" data-testid="section-home-schedule">
       <header className="ggs-today__head">
-        <div><p className="ggs-today__eyebrow"><CalendarDays size={16} />{date} · WIB</p><h2 id="home-schedule-title">Jadwal hari ini<span>Tim yang siap merawatmu.</span></h2></div>
+        <div>
+          <p className="ggs-today__eyebrow"><CalendarDays size={16} />{date} · WIB</p>
+          <h2 id="home-schedule-title">Jadwal hari ini<span>Tim yang siap merawatmu, lengkap dengan jamnya.</span></h2>
+        </div>
         <Link href="/jadwal" className="ggs-today__link" data-testid="link-home-schedule-all">Jadwal 7 hari <ArrowRight size={17} /></Link>
       </header>
       <div className="ggs-today__toolbar">
-        <div className="ggs-today__tabs" role="tablist" aria-label="Studio jadwal hari ini">{SCHEDULE_TEAM_GROUPS.map(g => <Button key={g.id} variant="ghost" role="tab" aria-selected={studio === g.id} onClick={() => setStudio(g.id)}>{g.id === 'pria' ? 'Cowok · Barber' : 'Cewek · Beauty'}</Button>)}</div>
-        <p className="ggs-today__live"><span />{working} masuk · {rows.length - working} libur</p>
+        <div className="ggs-today__tabs" role="tablist" aria-label="Studio jadwal hari ini">
+          {SCHEDULE_TEAM_GROUPS.map((g) => <Button key={g.id} variant="ghost" role="tab" aria-selected={studio === g.id} onClick={() => setStudio(g.id)}>{g.id === 'pria' ? 'Cowok · Barber' : 'Cewek · Beauty'}</Button>)}
+        </div>
+        <div className="ggs-today__meter">
+          <p className="ggs-today__live"><span />{working} masuk · {rows.length - working} libur</p>
+          <p className="ggs-today__count"><strong>{free}</strong> slot tersedia</p>
+        </div>
       </div>
-      <div className="ggs-today__people" role="list" aria-label="Karyawan hari ini">{rows.map(({member, state}) => <article key={member.id} role="listitem" className="ggs-today__person" data-testid={`home-schedule-${member.id}`}>
-        <img src={teamImage(member.image)} alt={member.name ?? member.role} loading="lazy" width="80" height="96" />
-        <div><h3>{member.name ?? member.role}</h3><p>{member.role}</p><span className="ggs-today__badge" data-status={state.status}>{state.status === 'masuk' ? <Check size={12} /> : <Clock size={12} />}{state.status === 'masuk' ? 'Masuk' : 'Libur'}</span></div>
-        <p className="ggs-today__shift">{state.status === 'masuk' ? `${clock(state.from)}–${clock(state.to)} WIB` : 'Tidak bertugas hari ini'}</p>
-      </article>)}</div>
+      <div className="ggs-today__views" role="tablist" aria-label="Status jam karyawan">
+        <Button role="tab" variant="ghost" aria-selected={view === 'free'} onClick={() => setView('free')}><Clock size={15} />Jam kosong <span>{free}</span></Button>
+        <Button role="tab" variant="ghost" aria-selected={view === 'busy'} onClick={() => setView('busy')}><LockKeyhole size={15} />Jam terisi <span>{busyTotal}</span></Button>
+      </div>
+      <div className="ggs-today__people" role="list" aria-label="Karyawan dan jamnya hari ini">
+        {rows.map(({ member, state, taken }) => {
+          const times = view === 'free' ? state.slots : taken;
+          return (
+            <article key={member.id} role="listitem" className="ggs-today__person" data-testid={`home-schedule-${member.id}`}>
+              <img src={teamImage(member.image)} alt={member.name ?? member.role} loading="lazy" width="80" height="80" />
+              <div className="ggs-today__who">
+                <h3>{member.name ?? member.role}</h3>
+                <p>{member.role}</p>
+                <span className="ggs-today__badge" data-status={state.status}>{state.status === 'masuk' ? <Check size={12} /> : <Clock size={12} />}{state.status === 'masuk' ? 'Masuk' : 'Libur'}</span>
+                <span className="ggs-today__shift">{state.status === 'masuk' ? `${clock(state.from)}–${clock(state.to)} WIB` : 'Tidak bertugas hari ini'}</span>
+              </div>
+              <div className="ggs-today__slots">
+                {times.length ? times.map((time) => view === 'free'
+                  ? <Button key={time} variant="outline" onClick={() => book(member.id, time)} data-testid={`home-schedule-slot-${member.id}-${time}`}><Clock size={12} />{clock(time)}</Button>
+                  : <span key={time} className="ggs-today__taken"><LockKeyhole size={12} />{clock(time)}</span>)
+                  : <p>{state.status === 'libur' ? 'Libur hari ini' : view === 'busy' ? 'Belum ada jam yang ditandai terisi' : 'Tidak ada jam kosong tersisa hari ini'}</p>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p className="ggs-today__note">Jam terisi mengikuti status karyawan di admin. Booking menunggu konfirmasi studio.</p>
     </section>
-    <section className="ggs-hours" aria-labelledby="home-hours-title" data-testid="section-home-availability">
-      <header className="ggs-today__head"><div><p className="ggs-today__eyebrow">{group?.studio} · {date}</p><h2 id="home-hours-title">Jam kosong & terisi</h2></div><p className="ggs-hours__count"><strong>{free}</strong> slot tersedia</p></header>
-      <div className="ggs-hours__tabs" role="tablist" aria-label="Status jam karyawan"><Button role="tab" variant="ghost" aria-selected={view === 'free'} onClick={() => setView('free')}><Clock size={16} />Jam kosong <span>{free}</span></Button><Button role="tab" variant="ghost" aria-selected={view === 'busy'} onClick={() => setView('busy')}><LockKeyhole size={16} />Jam terisi <span>{busy}</span></Button></div>
-      <div className="ggs-hours__board">{rows.map(({member,state,busy}) => {
-        const times = view === 'free' ? state.slots : busy;
-        return <div className="ggs-hours__staff" key={member.id} data-testid={`availability-${member.id}`}><div className="ggs-hours__who"><img src={teamImage(member.image)} alt="" loading="lazy" width="44" height="44" /><div><strong>{member.name ?? member.role}</strong><span>{member.role}</span></div></div><div className="ggs-hours__slots">{times.length ? times.map(time => view === 'free' ? <Button key={time} variant="outline" onClick={() => book(member.id,time)} data-testid={`home-schedule-slot-${member.id}-${time}`}><Clock size={12} />{clock(time)}</Button> : <span key={time} className="ggs-hours__taken"><LockKeyhole size={12} />{clock(time)}</span>) : <p>{state.status === 'libur' ? 'Libur hari ini' : view === 'busy' ? 'Belum ada jam yang ditandai terisi' : 'Tidak ada jam kosong tersisa hari ini'}</p>}</div></div>;
-      })}</div>
-      <p className="ggs-hours__note">Jam terisi mengikuti status karyawan di admin. Booking menunggu konfirmasi studio.</p>
-    </section>
-  </>;
+  );
 }

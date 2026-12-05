@@ -8,11 +8,27 @@ import { fileURLToPath } from 'node:url';
 const app = process.argv[2];
 const appFile = path.join(app, 'src/App.tsx');
 let source = fs.readFileSync(appFile, 'utf8');
+
+// Icons the footer needs. The upstream file only imports what its own markup used,
+// so anything new has to be added to that import or the build fails.
+const ICONS = ['ArrowUpRight', 'Scissors', 'Flower2', 'MessageCircle', 'Instagram'];
+
+function ensureIcons(code, names) {
+  const match = code.match(/import\s*\{([^}]*)\}\s*from\s*['"]lucide-react['"]/);
+  if (!match) throw new Error('patch-footer: lucide-react import not found');
+  const present = match[1].split(',').map((part) => part.trim()).filter(Boolean);
+  const missing = names.filter((name) => !present.includes(name));
+  if (!missing.length) return code;
+  return code.replace(match[0], `import { ${[...present, ...missing].join(', ')} } from 'lucide-react'`);
+}
+
+// The import rewrite changes the file's length, so the footer's own offsets are read afterwards.
+source = ensureIcons(source, ICONS);
 const start = source.indexOf('<footer className="clearer-footer">');
 const end = source.indexOf('</footer>', start);
 if (start < 0 || end < 0) throw new Error('patch-footer: public footer not found');
 
-const footer = `<footer className="clearer-footer" aria-labelledby="ggs-footer-title">
+const footer = `<footer className="clearer-footer ggs-site-footer" aria-labelledby="ggs-footer-title">
         <div className="ggs-footer-shell">
           <section className="ggs-footer-brand" aria-label="Tentang GGS">
             <Link href="/" className="ggs-footer-brand-link" aria-label="GGS Hair Studio, kembali ke beranda">
@@ -50,7 +66,7 @@ const footer = `<footer className="clearer-footer" aria-labelledby="ggs-footer-t
               </article>
               <article className="ggs-footer-studio">
                 <div className="ggs-footer-studio-heading">
-                  <span className="ggs-footer-studio-icon"><Sparkles size={17} aria-hidden="true" /></span>
+                  <span className="ggs-footer-studio-icon"><Flower2 size={17} aria-hidden="true" /></span>
                   <div><strong>GGS Beauty</strong><span>Hair, beauty &amp; perawatan</span></div>
                 </div>
                 <span className="ggs-footer-number">0823-4277-7723</span>
@@ -67,6 +83,11 @@ const footer = `<footer className="clearer-footer" aria-labelledby="ggs-footer-t
           <p>© {new Date().getFullYear()} {site?.brandName?.trim() || 'GGS Hair Studio'}. Studio rambut, dimulai dari percakapan.</p>
           <div className="ggs-footer-bottom-links"><span>Booking &amp; konfirmasi via WhatsApp</span><a href="/ggs-hair-studio/admin" data-testid="link-footer-admin">Admin</a></div>
         </div>
+        <p className="ggs-footer-credit">
+          <span className="ggs-footer-credit-line" aria-hidden="true" />
+          <span>Dibuat oleh <a href="https://nempo.id" target="_blank" rel="noreferrer" data-testid="link-footer-credit">nempo.id</a></span>
+          <span className="ggs-footer-credit-line" aria-hidden="true" />
+        </p>
       </footer>`;
 
 source = `${source.slice(0, start)}${footer}${source.slice(end + '</footer>'.length)}`;

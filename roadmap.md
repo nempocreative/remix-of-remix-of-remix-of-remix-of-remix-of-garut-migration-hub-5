@@ -1,5 +1,12 @@
 # Roadmap
 
+- [ ] GGS web: perbagus footer, tulis kredit buatan nempo.id di bawahnya, dan ganti ikon bintang
+- [ ] GGS beranda: satukan section "Jadwal hari ini" dan "Jam kosong & terisi" jadi satu, presisi di semua layar
+- [ ] GGS Home Service: Hair Treatment tanpa harga pasti — pilih terapis, layanan, dan alamat; harga diberikan admin lewat WhatsApp
+- [ ] GGS Home Service: barber cowok dengan sistem tanpa harga pasti yang sama
+- [ ] GGS web: perbagus isi semua menu supaya profesional dan menarik
+- [ ] GGS web: hindari ikon bintang di seluruh halaman
+
 - [x] GGS web: ganti identitas efek loading Nempo dengan GGS dan pastikan favicon memakai logo GGS
 
 - [x] GGS: uji pengiriman booking web, pembacaan admin, dan sambungan data CMS

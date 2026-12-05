@@ -17,6 +17,7 @@ if [ -d .git ]; then git restore .; fi
 pnpm install --filter "@workspace/ggs-visit..." --ignore-scripts --frozen-lockfile
 APP="$SRC/artifacts/ggs-visit"
 node "$HERE/patch-logo.mjs" "$APP" "$HERE/brand"
+node "$HERE/patch-no-star-icons.mjs" "$APP"
 node "$HERE/patch-menu.mjs" "$APP"
 node "$HERE/patch-layout.mjs" "$APP"
 node "$HERE/patch-whatsapp.mjs" "$APP"

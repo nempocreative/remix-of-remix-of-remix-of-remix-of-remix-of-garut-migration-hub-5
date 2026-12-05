@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 const app = process.argv[2];
-for (const name of ["order-message.ts", "diskon.ts", "ggs-order-sheet.tsx", "team-data.ts", "pricelist-pria.json", "pricelist-wanita.json"]) {
+for (const name of ["order-message.ts", "diskon.ts", "ggs-order-sheet.tsx", "team-data.ts", "ggs-home-treatment-data.ts", "pricelist-pria.json", "pricelist-wanita.json"]) {
   fs.copyFileSync(new URL(`./${name}`, import.meta.url), path.join(app, "src", name));
 }
 fs.mkdirSync(path.join(app, "src/team"), { recursive: true });

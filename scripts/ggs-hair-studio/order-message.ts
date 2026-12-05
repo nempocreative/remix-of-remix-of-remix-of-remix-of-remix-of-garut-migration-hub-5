@@ -1,7 +1,7 @@
 // Order form → tidy WhatsApp message for every GGS booking button (copied into the app by patch-order-form.mjs).
 // Nothing is saved online: the message opens in the studio's WhatsApp and the studio confirms there.
 import { z } from 'zod';
-import { TEAM_GROUPS } from './team-data';
+import { TEAM_GROUPS, type TeamMember } from './team-data';
 import { ONGKOS_HOME_SERVICE } from './ggs-home-massage-data';
 import { discountDateAllowed, discountOfferPrice } from './diskon';
 
@@ -24,6 +24,8 @@ export type GgsOrder = {
   time?: string;
   /** Home Service requests: the visit is at the customer's address. */
   homeService?: boolean;
+  /** No fixed price (hair treatment, barber visits): the admin quotes on WhatsApp. */
+  priceOnRequest?: boolean;
   /** General requests (e.g. Home Service) may go to either studio. */
   chooseStudio?: boolean;
   /** Where on the site the button was, shown at the end of the message. */
@@ -106,11 +108,25 @@ export const orderStudio = (order: GgsOrder, fields: GgsOrderFields): GgsStudio 
   return order.chooseStudio ? fields.studio : order.studio;
 };
 
+/** Home-visit categories that need a specialist, with the team role that can serve them. */
+export const orderSpecialist = (order: GgsOrder): { label: string; role: string } | null => {
+  if (!order.homeService) return null;
+  if (order.category === 'Home Service Massage') return { label: 'Terapis', role: 'Terapis' };
+  if (order.category === 'Home Service Nail Art') return { label: 'Nailist', role: 'Nailist' };
+  if (order.category === 'Home Service Hair Treatment') return { label: 'Hairstylist', role: 'hairstylist' };
+  if (order.category === 'Home Service Barber') return { label: 'Barber', role: 'barber' };
+  return null;
+};
+
+/** "Hair Stylist", "Hairstylist" and "Head Barberman" all match the role they serve. */
+const roleMatches = (member: TeamMember, want: string) =>
+  member.role.toLowerCase().replace(/[\s_-]/g, '').includes(want.toLowerCase().replace(/[\s_-]/g, ''));
+
 export const orderStaff = (order: GgsOrder, studio: GgsStudio) => {
   const massage = order.homeService && order.category === 'Home Service Massage';
-  const role = massage ? 'Terapis' : order.category === 'Home Service Nail Art' ? 'Nailist' : null;
+  const specialist = orderSpecialist(order);
   return TEAM_GROUPS.filter((g) => massage || g.id === studio).flatMap((g) => g.members)
-    .filter((m) => !role || m.role === role);
+    .filter((m) => !specialist || roleMatches(m, specialist.role));
 };
 
 export type PreparedOrder = { ok: true; number: string; text: string } | { ok: false; error: string };
@@ -126,8 +142,8 @@ export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: stri
   if (item.length < 2) return { ok: false, error: product ? 'Tulis produk yang ingin dipesan.' : 'Tulis layanan yang diinginkan.' };
   const staff = f.staffId === 'any' ? null : staffLabel(studio, f.staffId);
   if (!product && f.staffId !== 'any' && !staff) return { ok: false, error: 'Pilih staf dari studio yang sesuai.' };
-  const specialist = order.category === 'Home Service Massage' ? 'Terapis' : order.category === 'Home Service Nail Art' ? 'Nailist' : null;
-  if (specialist && !TEAM_GROUPS.find((g) => g.id === studio)?.members.some((m) => m.id === f.staffId && m.role === specialist)) return { ok: false, error: `Pilih ${specialist.toLowerCase()} untuk layanan ini.` };
+  const specialist = orderSpecialist(order);
+  if (specialist && !TEAM_GROUPS.find((g) => g.id === studio)?.members.some((m) => m.id === f.staffId && roleMatches(m, specialist.role))) return { ok: false, error: `Pilih ${specialist.label.toLowerCase()} untuk layanan ini.` };
   if (order.homeService && f.place !== 'rumah') return { ok: false, error: 'Home Service harus dilakukan di alamat pelanggan.' };
   const toHome = f.place === 'rumah';
   if (toHome && f.address.length < 10) return { ok: false, error: product ? 'Tulis alamat pengiriman lengkap.' : 'Tulis alamat lengkap untuk Home Service.' };
@@ -154,10 +170,10 @@ export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: stri
       : [order.kind === 'promo' ? 'PROMO' : 'LAYANAN', [
           [order.kind === 'promo' ? 'Promo' : 'Layanan', item],
           ['Kategori', order.category],
-          ['Harga', order.price],
+          ['Harga', order.priceOnRequest ? 'Dikirim admin lewat WhatsApp' : order.price],
           ['Keterangan promo', order.promo],
           ['Durasi', order.duration],
-          [specialist === 'Terapis' ? 'Terapis pilihan' : 'Staf pilihan', staff ?? 'Siapa saja yang tersedia'],
+          [specialist ? `${specialist.label} pilihan` : 'Staf pilihan', staff ?? 'Siapa saja yang tersedia'],
           ['Ongkos kunjungan', toHome ? ONGKOS_HOME_SERVICE : null],
         ]],
     product
@@ -170,7 +186,7 @@ export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: stri
     greeting: `Halo *${s.name}*, saya mau ${product ? 'pesan produk' : order.kind === 'promo' ? 'booking promo' : toHome ? 'booking Home Service' : 'booking'}.`,
     sections,
     closing: [
-      product ? 'Mohon info ketersediaan, total, dan cara pembayarannya ya.' : 'Mohon konfirmasi ketersediaan jadwal, staf, dan harga akhirnya ya.',
+      product ? 'Mohon info ketersediaan, total, dan cara pembayarannya ya.' : order.priceOnRequest ? 'Mohon info harga layanannya lewat WhatsApp ya, beserta jadwal dan stafnya.' : 'Mohon konfirmasi ketersediaan jadwal, staf, dan harga akhirnya ya.',
       'Terima kasih.',
       order.source ? `_Dikirim dari web GGS · ${order.source}_` : '_Dikirim dari web GGS_',
     ],

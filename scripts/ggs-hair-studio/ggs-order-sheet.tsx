@@ -2,12 +2,13 @@
 // with a tidy message (order-message.ts). Copied into the app by patch-order-form.mjs.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, MessageCircle, X } from 'lucide-react';
-import { STUDIO, emptyOrderFields, orderStudio, orderStaff, prepareOrder, type GgsOrder, type GgsOrderFields } from './order-message';
+import { STUDIO, emptyOrderFields, orderStudio, orderStaff, orderSpecialist, prepareOrder, type GgsOrder, type GgsOrderFields } from './order-message';
 import { openGgsWhatsApp } from './ggs-whatsapp';
 import pricelistPria from './pricelist-pria.json';
 import pricelistWanita from './pricelist-wanita.json';
 import { useGgsLive } from './ggs-cms-live';
 import { HOME_MASSAGE, ONGKOS_HOME_SERVICE, homeNailServices } from './ggs-home-massage-data';
+import { HOME_TREATMENT, HOME_BARBER, HARGA_DARI_ADMIN } from './ggs-home-treatment-data';
 
 const EVENT = 'ggs-order';
 const SAVED = 'ggs-order-contact';
@@ -67,9 +68,18 @@ export function GgsOrderSheet() {
   const editableItem = !order.item;
   const massage = order.category === 'Home Service Massage';
   const nail = order.category === 'Home Service Nail Art';
-  const list = editableItem && massage ? HOME_MASSAGE.map((s) => ({ name: s.name, price: s.price.toLocaleString('id-ID'), category: 'Home Service Massage' })) : editableItem && nail ? homeNailServices(liveLayanan.wanita).map((s) => ({ ...s, category: 'Home Service Nail Art' })) : editableItem ? (liveLayanan[studio] as Section[]).flatMap((section) => section.items.map(([name, price]) => ({ name, price, category: section.title }))) : [];
+  const treatment = order.category === 'Home Service Hair Treatment';
+  const barber = order.category === 'Home Service Barber';
+  const specialist = orderSpecialist(order);
+  type Suggestion = { name: string; category: string; price?: string };
+  const list: Suggestion[] = !editableItem ? []
+    : massage ? HOME_MASSAGE.map((s) => ({ name: s.name, price: s.price.toLocaleString('id-ID'), category: 'Home Service Massage' }))
+    : nail ? homeNailServices(liveLayanan.wanita).map((s) => ({ ...s, category: 'Home Service Nail Art' }))
+    : treatment ? HOME_TREATMENT.map((name) => ({ name, category: 'Home Service Hair Treatment' }))
+    : barber ? HOME_BARBER.map((name) => ({ name, category: 'Home Service Barber' }))
+    : (liveLayanan[studio] as Section[]).flatMap((section) => section.items.map(([name, price]) => ({ name, price, category: section.title })));
   const typed = list.find((x) => x.name.toLowerCase() === fields.item.trim().toLowerCase());
-  const effective: GgsOrder = editableItem && typed ? { ...order, category: typed.category, price: `Rp${typed.price}` } : order;
+  const effective: GgsOrder = editableItem && typed ? { ...order, category: typed.category, ...(typed.price ? { price: `Rp${typed.price}` } : {}) } : order;
   const update = <K extends keyof GgsOrderFields>(key: K, value: GgsOrderFields[K]) => { setFields((old) => (old ? { ...old, [key]: value } : old)); setError(''); };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -107,7 +117,7 @@ export function GgsOrderSheet() {
         {!editableItem && (
           <div className="ggs-order__item" data-testid="order-item">
             <strong>{order.item}</strong>
-            <span>{[order.category, order.price, order.duration].filter(Boolean).join(' · ')}</span>
+            <span>{[order.category, order.priceOnRequest ? 'Harga dikirim admin lewat WhatsApp' : order.price, order.duration].filter(Boolean).join(' · ')}</span>
             {order.promo && <small>{order.promo}</small>}
           </div>
         )}
@@ -122,8 +132,8 @@ export function GgsOrderSheet() {
           {editableItem && (
             <label className="ggs-order__wide">{product ? 'Produk yang dipesan' : 'Layanan yang diinginkan'}
               <input list="ggs-order-items" required maxLength={120} placeholder={studio === 'pria' ? 'Contoh: Paket GP (Ganteng Pisan)' : 'Contoh: Kuku asli motif'} value={fields.item} onChange={(e) => update('item', e.target.value)} data-testid="input-order-item" />
-              <datalist id="ggs-order-items">{list.map((x) => <option key={`${x.category}-${x.name}`} value={x.name}>{`${x.category} · Rp${x.price}`}</option>)}</datalist>
-              {typed && <small className="ggs-order__hint">{typed.category} · Rp{typed.price}</small>}
+              <datalist id="ggs-order-items">{list.map((x) => <option key={`${x.category}-${x.name}`} value={x.name}>{x.price ? `${x.category} · Rp${x.price}` : x.category}</option>)}</datalist>
+              {typed && <small className="ggs-order__hint">{typed.price ? `${typed.category} · Rp${typed.price}` : `${typed.category} · harga dikirim admin lewat WhatsApp`}</small>}
             </label>
           )}
           <div className="ggs-order__grid">
@@ -144,7 +154,7 @@ export function GgsOrderSheet() {
                 <label>Jam (WIB)<input required type="time" value={fields.time} onChange={(e) => update('time', e.target.value)} data-testid="input-order-time" /></label>
               </div>
               <div className="ggs-order__grid">
-                <label>{massage ? 'Terapis pilihan' : nail ? 'Nailist pilihan' : 'Staf pilihan'}<select required={massage || nail} value={fields.staffId} onChange={(e) => update('staffId', e.target.value)} data-testid="select-order-staff"><option value="any">{massage ? "Pilih terapis" : nail ? "Pilih nailist" : "Siapa saja yang tersedia"}</option>{orderStaff(order, studio).map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role} · {m.role}</option>)}</select></label>
+                <label>{specialist ? `${specialist.label} pilihan` : 'Staf pilihan'}<select required={!!specialist} value={fields.staffId} onChange={(e) => update('staffId', e.target.value)} data-testid="select-order-staff"><option value="any">{specialist ? `Pilih ${specialist.label.toLowerCase()}` : 'Siapa saja yang tersedia'}</option>{orderStaff(order, studio).map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role} · {m.role}</option>)}</select></label>
                 <label>Tempat<select disabled={order.homeService} value={fields.place} onChange={(e) => update('place', e.target.value as 'studio' | 'rumah')} data-testid="select-order-place"><option value="studio">Datang ke studio</option><option value="rumah">Home Service (ke rumah)</option></select></label>
               </div>
             </>
@@ -154,6 +164,7 @@ export function GgsOrderSheet() {
           )}
           <label className="ggs-order__wide"><span>Catatan <span className="ggs-order__opt">(opsional)</span></span><textarea rows={2} maxLength={500} placeholder={product ? 'Varian, warna, atau pertanyaan' : 'Model, panjang rambut, warna kuku, atau kebutuhan khusus'} value={fields.notes} onChange={(e) => update('notes', e.target.value)} data-testid="input-order-notes" /></label>
           {order.homeService && <p className="ggs-order__note">{ONGKOS_HOME_SERVICE}</p>}
+          {order.priceOnRequest && <p className="ggs-order__note">{HARGA_DARI_ADMIN}</p>}
           {error && <p role="alert" className="ggs-order__error">{error}</p>}
           {success ? <><p role="status" className="ggs-order__note">{success}</p><button type="button" className="clearer-primary-button ggs-order__send" onClick={() => { const r = prepareOrder(effective, fields, today); if (r.ok) openGgsWhatsApp(r.text, r.number); }}><MessageCircle size={18} />Kirim detail ke WhatsApp admin</button></> : <button type="submit" disabled={sending} className="clearer-primary-button ggs-order__send" data-testid="button-order-send"><ArrowRight size={18} aria-hidden="true" />{sending ? 'Mengirim…' : product ? 'Kirim ke WhatsApp' : order.homeService ? 'Simpan booking & lanjut WhatsApp' : 'Kirim booking'}</button>}
           <p className="ggs-order__note">{product ? 'Pesanan produk dikonfirmasi melalui WhatsApp.' : 'Booking perlu dikonfirmasi oleh studio.'}</p>
