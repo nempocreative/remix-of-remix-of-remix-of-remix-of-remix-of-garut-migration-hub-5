@@ -73,3 +73,4 @@ use the editor.
 - GGS customer gender is independent of studio selection and is included in WhatsApp data and the saved booking notes by both public forms; why: preserve customer details in existing admin and backup flows without changing service routing.
 - GGS homepage discount styling is scoped to the home variant in a dedicated stylesheet appended by the discount patch; why: rebuilds preserve coupon presentation without changing CMS prices, expiry rules or the full discount grid.
 - Homepage attendance and availability share a studio selection and the saved schedule; occupied slots come only from explicit busy entries, styled by the schedule patch's dedicated home stylesheet; why: elapsed hours must not appear booked and rebuilds retain the presentation.
+- GGS banner motion is patched by `patch-banner-promo.mjs` with only active/adjacent slides visible and fixed card geometry; why: live promo counts must not stack slides or animate auto offsets.

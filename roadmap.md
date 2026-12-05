@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] GGS beranda: perbaiki animasi carousel promo yang bertumpuk dan melompat
 - [x] GGS web: perbagus footer, tulis kredit buatan nempo.id di bawahnya, dan ganti ikon bintang
 - [x] GGS beranda: satukan section "Jadwal hari ini" dan "Jam kosong & terisi" jadi satu, presisi di semua layar
 - [x] GGS Home Service: Hair Treatment tanpa harga pasti — pilih terapis, layanan, dan alamat; harga diberikan admin lewat WhatsApp

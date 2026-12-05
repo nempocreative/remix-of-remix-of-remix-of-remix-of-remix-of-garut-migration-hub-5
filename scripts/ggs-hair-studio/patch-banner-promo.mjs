@@ -57,6 +57,23 @@ const keyCount = s.split(keyFrom).length - 1;
 if (keyCount !== 2) throw new Error(`patch-banner-promo: expected 2× slide key but found ${keyCount}×`);
 s = s.split(keyFrom).join("key={`${index}-${item.eyebrow}`}");
 
+// The upstream carousel assumed exactly three slides, placing every other slide
+// in the previous slot. Live promos require a separate, genuinely hidden state.
+const positionFrom = "const position = offset === 0 ? 'active' : offset === 1 ? 'next' : 'previous';";
+if (!s.includes(positionFrom)) throw new Error('patch-banner-promo: carousel positions not found');
+s = s.replace(positionFrom, "const position = offset === 0 ? 'active' : offset === 1 ? 'next' : offset === slides.length - 1 ? 'previous' : 'hidden';");
+s = s.replace("onClick={() => setActive((active + slides.length - 1) % slides.length)}", "onClick={() => setActive((index) => (index + slides.length - 1) % slides.length)}");
+s = s.replace("onClick={() => setActive((active + 1) % slides.length)}", "onClick={() => setActive((index) => (index + 1) % slides.length)}");
+// A manual change starts a fresh reading interval; a shrinking CMS list cannot
+// leave the carousel with an out-of-range active slide.
+const timerDeps = '}, [paused, reducedMotion, pageVisible, slides.length]);';
+if (!s.includes(timerDeps)) throw new Error('patch-banner-promo: carousel timer not found');
+s = s.replace(timerDeps, `}, [paused, reducedMotion, pageVisible, slides.length, active]);
+
+  useEffect(() => {
+    setActive((index) => Math.min(index, slides.length - 1));
+  }, [slides.length]);`);
+
 fs.writeFileSync(file, s);
 
 const css = path.join(app, "src/homepage.css");
@@ -65,5 +82,34 @@ const c = fs.readFileSync(css, "utf8");
 if (!c.includes(marker)) fs.appendFileSync(css, `
 ${marker}
 .ggs-carousel-copy h1 { overflow-wrap: anywhere; }
-.ggs-carousel-eyebrow { letter-spacing: .14em; }
+.ggs-carousel-eyebrow { letter-spacing: 0; }
+/* Fixed geometry: only transform/opacity animate, never left:auto or card size. */
+.ggs-carousel-track .ggs-carousel-slide {
+  left: 50%; right: auto; width: 78%; height: 92%;
+  transform-origin: center; pointer-events: none;
+  transition: transform .5s cubic-bezier(.2,.75,.25,1), opacity .4s ease;
+}
+.ggs-carousel-track .ggs-carousel-slide-active {
+  transform: translate(-50%, -50%); pointer-events: auto; z-index: 3;
+}
+.ggs-carousel-track .ggs-carousel-slide-previous {
+  transform: translate(-64%, -50%) scale(.9); z-index: 1;
+}
+.ggs-carousel-track .ggs-carousel-slide-next {
+  transform: translate(-36%, -50%) scale(.9); z-index: 1;
+}
+.ggs-carousel-track .ggs-carousel-slide-hidden {
+  opacity: 0; visibility: hidden; z-index: 0;
+  transform: translate(-50%, -50%) scale(.9); transition: none;
+}
+.ggs-carousel-slide:not(.ggs-carousel-slide-active) .ggs-carousel-copy { visibility: hidden; }
+@media (max-width: 1180px) {
+  .ggs-carousel-track .ggs-carousel-slide { width: 84%; }
+}
+@media (max-width: 680px), (max-width: 1180px) and (orientation: portrait) {
+  .ggs-carousel-track .ggs-carousel-slide { width: 88%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ggs-carousel-track .ggs-carousel-slide { transition: none; }
+}
 `);
