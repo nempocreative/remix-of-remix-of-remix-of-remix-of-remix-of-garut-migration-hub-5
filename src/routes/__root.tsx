@@ -78,40 +78,52 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Nempo.id — Organizer Acara, Wedding & Layanan Kreatif" },
-      {
-        name: "description",
-        content:
-          "Nempo.id mewujudkan acara, wedding, konten, website, desain, talent, dan sistem usaha di Garut dan Jawa Barat. Konsultasi lewat WhatsApp.",
-      },
-      { name: "author", content: "Nempo.id" },
-      { name: "theme-color", content: "#0A4EBD" },
-      { property: "og:site_name", content: "Nempo.id" },
-      { property: "og:locale", content: "id_ID" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+  head: ({ matches }) => {
+    // The GGS admin is a separate brand; do not leave Nempo favicons as alternates.
+    // Runtime supplies the full matched branch, although root-head generics expose only the root ID.
+    const isGgsAdmin = matches.some((match) => String(match.routeId) === "/ggs-hair-studio_/admin");
+    const faviconLinks = isGgsAdmin ? [
+      { rel: "icon", href: "/ggs-hair-studio/favicon.png?v=ggs-3", type: "image/png" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/ggs-hair-studio/favicon-32.png?v=ggs-3" },
+      { rel: "apple-touch-icon", type: "image/png", sizes: "180x180", href: "/ggs-hair-studio/apple-touch-icon.png?v=ggs-3" },
+    ] : [
       { rel: "icon", href: "/favicon.png?v=3", type: "image/png" },
       { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png?v=3" },
       { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16.png?v=3" },
       { rel: "apple-touch-icon", type: "image/png", href: "/apple-touch-icon.png?v=3" },
-      { rel: "manifest", href: "/manifest.json" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Space+Mono:wght@400;700&family=Caveat:wght@500;600;700&family=Shrikhand&family=Yellowtail&family=Pacifico&family=Poppins:ital,wght@0,600;0,700;0,800;1,800;1,900&display=swap",
-      },
-    ],
-  }),
+    ];
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "Nempo.id — Organizer Acara, Wedding & Layanan Kreatif" },
+        {
+          name: "description",
+          content:
+            "Nempo.id mewujudkan acara, wedding, konten, website, desain, talent, dan sistem usaha di Garut dan Jawa Barat. Konsultasi lewat WhatsApp.",
+        },
+        { name: "author", content: "Nempo.id" },
+        { name: "theme-color", content: "#0A4EBD" },
+        { property: "og:site_name", content: "Nempo.id" },
+        { property: "og:locale", content: "id_ID" },
+        { property: "og:type", content: "website" },
+      ],
+      links: [
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+        ...faviconLinks,
+        { rel: "manifest", href: "/manifest.json" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Space+Mono:wght@400;700&family=Caveat:wght@500;600;700&family=Shrikhand&family=Yellowtail&family=Pacifico&family=Poppins:ital,wght@0,600;0,700;0,800;1,800;1,900&display=swap",
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

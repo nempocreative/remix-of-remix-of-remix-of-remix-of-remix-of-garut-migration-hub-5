@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] GGS web: ganti identitas efek loading Nempo dengan GGS dan pastikan favicon memakai logo GGS
+
 - [x] GGS: uji pengiriman booking web, pembacaan admin, dan sambungan data CMS
 - [x] GGS: ganti semua foto Piping dengan unggahan terbaru
 - [x] GGS: rapikan jadwal hari ini dan tampilkan bagian khusus jam kosong/terisi secara dinamis

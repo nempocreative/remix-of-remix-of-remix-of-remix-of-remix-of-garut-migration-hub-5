@@ -26,6 +26,10 @@ describe("GGS Hair Studio access", () => {
     const html = await (await ggsHairStudioPage(new Request("https://nempogarut.com/ggs-hair-studio/products"))).text();
     expect(html).toContain('<meta property="og:image" content="https://nempogarut.com/ggs-hair-studio/og-image.jpg" />');
     expect(html).toContain('<link rel="canonical" href="https://nempogarut.com/ggs-hair-studio/products" />');
-    expect(html).toContain('href="/ggs-hair-studio/favicon-32.png?v=ggs-2"');
+    expect(html).toContain('href="/ggs-hair-studio/favicon-32.png?v=ggs-3"');
+    expect(html).toContain('<meta property="og:site_name" content="GGS Hair Studio" />');
+    expect(html).toContain('id="ggs-initial-loader"');
+    expect(html).toContain('Menyiapkan halaman GGS…');
+    expect(html).not.toContain('Nempo.id');
   });
 });

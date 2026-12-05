@@ -1,5 +1,4 @@
 import { GGS_HTML } from "@/lib/ggs-hair-studio-shell";
-import { seoBrandHtml } from "@/lib/seo-brand";
 
 /** Link-preview tags that need the site's own address (absolute image and page URLs). */
 export function ggsShareTags(request: Request): string {
@@ -10,7 +9,7 @@ export function ggsShareTags(request: Request): string {
   return [
     `<link rel="canonical" href="${page}" />`,
     `<meta property="og:url" content="${page}" />`,
-    `<meta property="og:site_name" content="Nempo.id" />`,
+    `<meta property="og:site_name" content="GGS Hair Studio" />`,
     `<meta property="og:locale" content="id_ID" />`,
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
@@ -25,7 +24,8 @@ export function ggsShareTags(request: Request): string {
  * any /ggs-hair-studio/* path. Open to every visitor (no access code).
  */
 export async function ggsHairStudioPage(request: Request): Promise<Response> {
-  const html = seoBrandHtml(GGS_HTML.replace("</head>", `  ${ggsShareTags(request)}\n  </head>`));
+  // GGS is a standalone brand: never append or substitute Nempo's search/share identity.
+  const html = GGS_HTML.replace("</head>", `  ${ggsShareTags(request)}\n  </head>`);
   return new Response(html, {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
   });
