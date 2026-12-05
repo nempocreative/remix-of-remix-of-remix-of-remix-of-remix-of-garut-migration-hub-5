@@ -1,4 +1,4 @@
-import { KERTAS_STRUK, barisStruk, type Struk } from "@/lib/ggs-struk";
+import { KERTAS_STRUK, barisStruk, type BarisStruk, type Struk } from "@/lib/ggs-struk";
 
 // Web Bluetooth supports BLE/GATT, not classic Bluetooth serial printers.
 export const PRINTER_SERVICES = [
@@ -78,11 +78,27 @@ export class GgsPrinter {
     this.device = null; this.characteristic = null;
     this.update({ name: "", message: "" });
   }
-  async print(makeData: () => Promise<Uint8Array>) {
+  /** Sends a harmless printer reset to prove the link really accepts data, and reports how long it took. */
+  async check() {
+    if (this.state.printing) return;
+    const char = this.characteristic;
+    if (!char || !this.device?.gatt?.connected) { this.disconnected(); return; }
+    this.update({ printing: true, message: "Memeriksa sambungan printer…" });
+    const mulai = Date.now();
+    try {
+      const reset = Uint8Array.from([27, 64]);
+      if (char.properties.write) await char.writeValueWithResponse(reset); else await char.writeValueWithoutResponse(reset);
+      this.update({ message: `Printer tersambung dan menerima data (${Date.now() - mulai} ms). Cetak struk uji untuk melihat hasilnya di kertas.` });
+    } catch {
+      this.update({ message: "Printer tersambung tetapi menolak data. Matikan lalu nyalakan printer, kemudian hubungkan kembali." });
+    } finally { this.update({ printing: false }); }
+  }
+  async print(makeData: () => Promise<Uint8Array>, selesai = "Struk sudah dikirim ke printer.") {
     if (this.state.printing) return;
     const char = this.characteristic;
     if (!char || !this.device?.gatt?.connected) { this.disconnected(); return; }
     this.update({ printing: true, message: "Mengirim struk ke printer…" });
+    const mulai = Date.now();
     try {
       const data = await makeData();
       // Serial writes prevent interleaving receipts. A printer that refuses a large write gets the
@@ -104,7 +120,7 @@ export class GgsPrinter {
         }
         offset += chunk.length;
       }
-      this.update({ message: "Struk sudah dikirim ke printer." });
+      this.update({ message: `${selesai} (${((Date.now() - mulai) / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} detik)` });
     } catch {
       this.update({ message: "Pengiriman struk gagal atau terputus. Periksa hasil cetak sebelum mencoba lagi agar tidak tercetak dua kali." });
     } finally { this.update({ printing: false }); }
@@ -112,13 +128,10 @@ export class GgsPrinter {
 }
 export const ggsPrinter = new GgsPrinter();
 
-/**
- * ESC/POS monochrome raster (GS v 0) sent in short bands, so printers with a small buffer never
- * receive one huge image; a band without ink is a plain paper feed (ESC J). Ends with a tear-off feed.
- */
-export function rasterEscPos(rgba: Uint8ClampedArray, width: number, height: number, band = 24) {
+/** Monochrome raster (GS v 0) in short bands so a small printer buffer is never overrun; a band without ink is a paper feed (ESC J). */
+function pitaRaster(rgba: Uint8ClampedArray, width: number, height: number, band: number) {
   const stride = Math.ceil(width / 8);
-  const out: number[] = [27, 64];
+  const out: number[] = [];
   for (let top = 0; top < height; top += band) {
     const rows = Math.min(band, height - top);
     const bits = new Uint8Array(stride * rows);
@@ -136,69 +149,70 @@ export function rasterEscPos(rgba: Uint8ClampedArray, width: number, height: num
     out.push(29, 118, 48, 0, stride & 255, stride >> 8, rows & 255, rows >> 8);
     for (const b of bits) out.push(b);
   }
-  out.push(27, 100, 4, 10, 10);
+  return out;
+}
+/** A whole image as one print job: reset, raster bands, tear-off feed. */
+export const rasterEscPos = (rgba: Uint8ClampedArray, width: number, height: number, band = 24) =>
+  Uint8Array.from([27, 64, ...pitaRaster(rgba, width, height, band), 27, 100, 4, 10, 10]);
+
+const KOLOM = KERTAS_STRUK.kolom;
+/** Thermal printers only know plain letters: accents are dropped and other symbols become "-" or "?". */
+const polos = (teks: string) => teks.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[·•–—]/g, "-").replace(/[^\x20-\x7e]/g, "?").replace(/\s+/g, " ").trim();
+const bungkus = (teks: string) => {
+  const rows: string[] = [];
+  let row = "";
+  for (const word of teks.split(" ")) {
+    let w = word;
+    while (w.length > KOLOM) { if (row) { rows.push(row); row = ""; } rows.push(w.slice(0, KOLOM)); w = w.slice(KOLOM); }
+    if (row && row.length + 1 + w.length > KOLOM) { rows.push(row); row = w; } else row = row ? `${row} ${w}` : w;
+  }
+  if (row) rows.push(row);
+  return rows;
+};
+
+/**
+ * The receipt as printer text (ESC/POS), 32 characters a line: a few hundred bytes instead of a
+ * full-page picture, so it comes out at the printer's normal speed. Only the logo is a picture.
+ */
+export function strukEscPos(lines: BarisStruk[], logo: number[] = []) {
+  const out: number[] = [27, 64, ...(logo.length ? [27, 97, 0, ...logo] : [])];
+  const gaya = (tengah: boolean, tebal: boolean, tinggi: boolean) => out.push(27, 97, tengah ? 1 : 0, 27, 69, tebal ? 1 : 0, 29, 33, tinggi ? 1 : 0);
+  const tulis = (teks: string) => { for (let i = 0; i < teks.length; i++) out.push(teks.charCodeAt(i)); out.push(10); };
+  for (const b of lines) {
+    if (b.jenis === "garis") { gaya(false, false, false); tulis("-".repeat(KOLOM)); continue; }
+    if (b.jenis === "kolom") {
+      const besar = b.gaya === "besar", kiri = polos(b.kiri), kanan = polos(b.kanan);
+      gaya(false, besar, besar);
+      if (kiri.length + kanan.length + 1 <= KOLOM) tulis(kiri + " ".repeat(KOLOM - kiri.length - kanan.length) + kanan);
+      else { for (const row of bungkus(kiri)) tulis(row); for (const row of bungkus(kanan)) tulis(row.padStart(KOLOM)); }
+      continue;
+    }
+    const tengah = b.jenis === "tengah";
+    gaya(tengah, !tengah || b.gaya === "besar" || b.gaya === "tebal", tengah && b.gaya === "besar");
+    for (const row of bungkus(polos(b.teks))) tulis(row);
+  }
+  out.push(27, 97, 0, 27, 69, 0, 29, 33, 0, 27, 100, 4);
   return Uint8Array.from(out);
 }
 
-/** The receipt drawn at the paper's printable width (384 dots for 58 mm), ready for the printer. */
-export async function receiptBytes(s: Struk): Promise<Uint8Array> {
-  const W = KERTAS_STRUK.titik;
-  const ukur = document.createElement("canvas").getContext("2d");
-  if (!ukur) throw new Error("Struk tidak bisa dibuat");
-  const ops: ((c: CanvasRenderingContext2D) => void)[] = [];
-  let y = 8;
-  const font = (px: number, bold = false) => `${bold ? "bold " : ""}${px}px monospace`;
-  const lebar = (teks: string, f: string) => { ukur.font = f; return ukur.measureText(teks).width; };
-  const pecah = (teks: string, f: string) => {
-    const rows: string[] = [];
-    let row = "";
-    for (const word of teks.replace(/\s+/g, " ").trim().split(" ")) {
-      let w = word;
-      while (lebar(w, f) > W) { // one word wider than the paper
-        let n = w.length - 1;
-        while (n > 1 && lebar(w.slice(0, n), f) > W) n--;
-        if (row) { rows.push(row); row = ""; }
-        rows.push(w.slice(0, n)); w = w.slice(n);
-      }
-      const coba = row ? `${row} ${w}` : w;
-      if (row && lebar(coba, f) > W) { rows.push(row); row = w; } else row = coba;
-    }
-    if (row) rows.push(row);
-    return rows;
-  };
-  const tulis = (teks: string, px: number, bold: boolean, align: "left" | "center" | "right", maju = true) => {
-    const f = font(px, bold), base = y + px;
-    ops.push((c) => { c.font = f; c.textAlign = align; c.fillText(teks, align === "left" ? 0 : align === "center" ? W / 2 : W, base); });
-    if (maju) y += Math.round(px * 1.3);
-  };
-  let logo: HTMLImageElement | null = null;
+/** Logo as a small picture: 96 dots, centered by blank dots on its left so every printer places it the same. */
+async function logoStruk() {
   try {
     const img = new Image(); img.src = "/ggs-hair-studio/ggs-logo-192.png";
-    await img.decode(); logo = img;
-  } catch { /* Keep printing even if the logo could not load. */ }
-  if (logo) { const img = logo, top = y; ops.push((c) => c.drawImage(img, (W - 120) / 2, top, 120, 120)); y += 132; }
-  for (const b of barisStruk(s)) {
-    if (b.jenis === "garis") {
-      const top = y + 8;
-      ops.push((c) => { for (let x = 0; x < W; x += 8) c.fillRect(x, top, 5, 2); });
-      y += 20;
-    } else if (b.jenis === "kolom") {
-      const px = b.gaya === "besar" ? 28 : 22, bold = b.gaya === "besar", f = font(px, bold);
-      if (lebar(b.kiri, f) + lebar(b.kanan, f) + 12 <= W) { tulis(b.kiri, px, bold, "left", false); tulis(b.kanan, px, bold, "right"); }
-      else { for (const row of pecah(b.kiri, f)) tulis(row, px, bold, "left"); for (const row of pecah(b.kanan, f)) tulis(row, px, bold, "right"); }
-    } else {
-      const px = b.jenis === "tengah" && b.gaya === "besar" ? 28 : b.jenis === "tengah" && b.gaya === "kecil" ? 19 : 22;
-      const bold = b.jenis === "kiri" || b.gaya === "besar" || b.gaya === "tebal";
-      for (const row of pecah(b.teks, font(px, bold))) tulis(row, px, bold, b.jenis === "kiri" ? "left" : "center");
-    }
-  }
-  const tinggi = y + 8;
-  const canvas = document.createElement("canvas");
-  canvas.width = W; canvas.height = tinggi;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Struk tidak bisa dibuat");
-  ctx.fillStyle = "white"; ctx.fillRect(0, 0, W, tinggi);
-  ctx.fillStyle = "black";
-  for (const op of ops) op(ctx);
-  return rasterEscPos(ctx.getImageData(0, 0, W, tinggi).data, W, tinggi);
+    await img.decode();
+    const sisi = 96, kiri = (KERTAS_STRUK.titik - sisi) / 2, lebar = kiri + sisi;
+    const canvas = document.createElement("canvas");
+    canvas.width = lebar; canvas.height = sisi;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return [];
+    ctx.fillStyle = "white"; ctx.fillRect(0, 0, lebar, sisi);
+    ctx.drawImage(img, kiri, 0, sisi, sisi);
+    return [...pitaRaster(ctx.getImageData(0, 0, lebar, sisi).data, lebar, sisi, 24), 27, 74, 8];
+  } catch { return []; /* Keep printing even if the logo could not load. */ }
+}
+
+/** Bytes for the Bluetooth printer. `judul` adds a heading line, used by the test receipt. */
+export async function receiptBytes(s: Struk, judul?: string): Promise<Uint8Array> {
+  const lines = barisStruk(s);
+  return strukEscPos(judul ? [{ jenis: "tengah", teks: judul, gaya: "tebal" }, { jenis: "garis" }, ...lines] : lines, await logoStruk());
 }

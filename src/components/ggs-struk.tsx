@@ -108,7 +108,7 @@ export function TombolStruk({ struk, disabled }: { struk: Struk; disabled?: bool
   const printer = useSyncExternalStore(ggsPrinter.subscribe, ggsPrinter.snapshot, ggsPrinter.serverSnapshot);
   return (
     <div className="space-y-3" data-studio={struk.studio}>
-      <KoneksiPrinterGgs />
+      <KoneksiPrinterGgs studio={struk.studio} />
       <div className="grid grid-cols-3 gap-2">
       <Button type="button" disabled={disabled || printer.printing} onClick={() => printer.name ? void ggsPrinter.print(() => receiptBytes(struk)) : cetak(struk)}><Printer />{printer.printing ? "Mencetak…" : "Cetak"}</Button>
       <Button type="button" variant="outline" disabled={disabled} onClick={() => void unduhPdfStruk(struk)}><FileDown />PDF</Button>

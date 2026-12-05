@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
-import { Bluetooth, BluetoothConnected, Loader2, Unplug } from "lucide-react";
+import { Activity, Bluetooth, BluetoothConnected, Loader2, ReceiptText, Unplug } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { bluetoothApi, ggsPrinter } from "@/lib/ggs-printer";
+import { bluetoothApi, ggsPrinter, receiptBytes } from "@/lib/ggs-printer";
+import { JUDUL_STRUK_UJI, strukUji } from "@/lib/ggs-struk";
 
-export function KoneksiPrinterGgs() {
+export function KoneksiPrinterGgs({ studio = "pria" }: { studio?: "pria" | "wanita" }) {
   const state = useSyncExternalStore(ggsPrinter.subscribe, ggsPrinter.snapshot, ggsPrinter.serverSnapshot);
   return (
     <div className="space-y-2" data-testid="ggs-printer-connection">
@@ -16,6 +17,14 @@ export function KoneksiPrinterGgs() {
           {state.connecting ? "Menghubungkan…" : "Hubungkan printer Bluetooth"}
         </Button>}
       </div>
+      {state.name && (
+        <div className="grid grid-cols-2 gap-2" data-testid="ggs-printer-uji">
+          <Button type="button" variant="outline" size="sm" disabled={state.printing} onClick={() => void ggsPrinter.check()}><Activity />Cek koneksi</Button>
+          <Button type="button" variant="outline" size="sm" disabled={state.printing}
+            onClick={() => void ggsPrinter.print(() => receiptBytes(strukUji(studio), JUDUL_STRUK_UJI), "Struk uji terkirim. Jika tulisannya terbaca dan tidak terpotong, printer siap dipakai.")}><ReceiptText />Cetak struk uji</Button>
+        </div>
+      )}
+      {!state.name && !state.message && <p className="text-xs text-muted-foreground">Hubungkan dulu, lalu cek koneksi dan cetak struk uji sebelum melayani transaksi.</p>}
       {state.message && <p role="status" className="text-sm text-muted-foreground">{state.message}</p>}
     </div>
   );

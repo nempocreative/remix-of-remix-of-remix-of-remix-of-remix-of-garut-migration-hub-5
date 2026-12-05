@@ -32,7 +32,19 @@ export function buatStruk(s: GgsSale, karyawan: string): Struk {
 
 
 /** Printable width of 58 mm thermal paper: 48 mm, which is 384 dots at 203 dpi. */
-export const KERTAS_STRUK = { lebarMm: 58, cetakMm: 48, titik: 384 } as const;
+/** Font A fits 32 characters on that width, which is what the Bluetooth printer prints in. */
+export const KERTAS_STRUK = { lebarMm: 58, cetakMm: 48, titik: 384, kolom: 32 } as const;
+
+/** A sample receipt for checking the printer before serving customers. Never saved as a sale. */
+export const JUDUL_STRUK_UJI = "STRUK UJI - BUKAN TRANSAKSI";
+export function strukUji(studio: GgsSale["studio"], now = new Date()): Struk {
+  return {
+    no: "UJI", studio, pelanggan: "Tes printer", karyawan: "",
+    waktu: new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" }).format(now),
+    items: [{ name: "Contoh layanan", qty: 2, price: 35_000, subtotal: 70_000 }, { name: "Contoh item lain", qty: 1, price: 25_000, subtotal: 25_000 }],
+    total: 95_000, bayar: "tunai", diterima: 100_000, kembali: 5_000, poin: 0,
+  };
+}
 const BAYAR_STRUK = { tunai: "Tunai", qris: "QRIS", transfer: "Transfer" } as const;
 
 export type BarisStruk =
